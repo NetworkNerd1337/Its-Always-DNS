@@ -133,24 +133,24 @@ trust.
    glue record is present in the generated output.
 5. **Dynamic updates failed with SERVFAIL because
    named could not write the journal (found by CI, in
-   the Lab 06 drill).** The zone directory was mounted
-   read-only (`:ro`), so when `nsupdate` added a
-   record to `dyn.corp.lab`, named could not create
-   the journal file next to the zone and the update
-   failed with SERVFAIL. Fixed two ways: the zones
-   mount is now writable, and `ns1` runs named as
-   root inside its container (the stock image drops to
-   the `bind` user with `-u bind`, and that user
-   cannot write to a directory owned by whoever
-   cloned the repo on the host — on any host OS).
-   Running named as root is lab-only and documented
-   in the Compose file; a real server runs named
-   unprivileged with a directory it owns. `*.jnl` is
-   git-ignored, the Lab 06 README explains the journal
-   file and its ownership quirk, and `reset-lab.sh`
-   now removes the journal from inside the container
-   so a reset is really a reset. A repo test requires
-   the writable zones mount and the root command.
+   the Lab 06 drill).** The dynamic zone's file lived
+   in the read-only zones mount, so when `nsupdate`
+   added a record, named could not create the journal
+   file next to it. The first fix — running named as
+   root in the container so it could write into the
+   bind-mounted directory — made things worse: the
+   server stayed up but stopped answering entirely
+   (CI step 11 timed out after 5 minutes of unanswered
+   digs; the container was still running at teardown).
+   The real fix keeps named unprivileged and moves the
+   journal instead: the zone file is mounted singly
+   into `/var/lib/bind`, a Docker volume the image
+   owns, so the journal is created there. The zones
+   directory stays read-only, `ns1` runs the image's
+   own command again, the journal disappears with
+   `docker compose down -v`, and a repo test pins the
+   arrangement (file path in named.conf, single-file
+   mount, no command override, zones still `:ro`).
 
 ## Not verified here
 

@@ -198,25 +198,29 @@ def test_compose_file_names_the_whole_stack():
     assert networks["dnslab"]["ipam"]["config"][0]["subnet"] == "172.30.0.0/24"
 
 
-def test_ns1_can_write_its_zone_directory():
-    # Regression test for the Lab 06 CI failure:
-    # nsupdate answered SERVFAIL because the zone
-    # directory was mounted read-only, so named could
-    # not create the dynamic zone's journal file. The
-    # zones mount must be writable, and ns1 must run
-    # named as root (the stock image's -u bind cannot
-    # write to a directory owned by the host user).
+def test_dynamic_zone_journal_can_be_written():
+    # Regression test for two Lab 06 CI failures. First
+    # the zone file lived in the read-only zones mount,
+    # so named could not create its journal and nsupdate
+    # failed with SERVFAIL. Then ns1 was run as root to
+    # work around that — and the server stopped
+    # answering at all. The fix: the dynamic zone's file
+    # is mounted singly into /var/lib/bind, a volume the
+    # image owns, so the journal can be written there
+    # while named still runs as the unprivileged `bind`
+    # user and the zones directory stays read-only.
+    named_conf = (ROOT / "dns/ns1/named.conf").read_text()
+    assert 'file "/var/lib/bind/db.dyn.corp.lab";' in named_conf
     compose = yaml.safe_load((ROOT / "docker-compose.yml").read_text())
     ns1 = compose["services"]["ns1"]
+    assert "command" not in ns1, "ns1 must run the image's own command (named as bind)"
     zone_mounts = [v for v in ns1["volumes"] if "dns/ns1/zones" in v]
-    assert zone_mounts, "ns1 has no zones mount"
-    assert not any(v.endswith(":ro") for v in zone_mounts), (
-        f"zones mount is read-only: {zone_mounts}"
+    assert zone_mounts and all(v.endswith(":ro") for v in zone_mounts), (
+        f"zones directory mount must stay read-only: {zone_mounts}"
     )
-    command = ns1.get("command", [])
-    command_text = " ".join(command) if isinstance(command, list) else command
-    assert "-u" not in command_text.split(), (
-        "ns1 drops to the bind user, which cannot write the journal"
+    dyn_mounts = [v for v in ns1["volumes"] if "db.dyn.corp.lab" in v]
+    assert any(v.endswith("/var/lib/bind/db.dyn.corp.lab:ro") for v in dyn_mounts), (
+        f"dynamic zone file is not mounted into /var/lib/bind: {dyn_mounts}"
     )
     text = (ROOT / "dns" / "resolver" / "unbound.conf").read_text()
     for zone in ('"corp.lab"', '"example.lab"'):

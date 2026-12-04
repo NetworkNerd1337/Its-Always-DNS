@@ -88,7 +88,13 @@ jobs:
             fi
             sleep 1
           done
-          docker compose exec -T client dig +short @ns1 www.corp.lab | grep -q "172.30.0.80"
+          docker compose exec -T client dig +short @ns1 www.corp.lab | grep -q "172.30.0.80" || {
+            echo "ns1 never answered. Container state:"
+            docker compose ps
+            echo "ns1 log:"
+            docker compose logs ns1 --tail 60
+            exit 1
+          }
 
       - name: Validate configs inside the name servers
         run: |
@@ -97,7 +103,7 @@ jobs:
           docker compose exec -T ns1 named-checkzone corp.lab /etc/bind/zones/db.corp.lab
           docker compose exec -T ns1 named-checkzone example.lab /etc/bind/zones/db.example.lab
           docker compose exec -T ns1 named-checkzone 0.30.172.in-addr.arpa /etc/bind/zones/db.172.30.0
-          docker compose exec -T ns1 named-checkzone dyn.corp.lab /etc/bind/zones/db.dyn.corp.lab
+          docker compose exec -T ns1 named-checkzone dyn.corp.lab /var/lib/bind/db.dyn.corp.lab
 
       - name: Lab 02 drill — records resolve on both servers and the resolver
         run: |
