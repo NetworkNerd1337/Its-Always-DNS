@@ -15,6 +15,18 @@ services:
     image: internetsystemsconsortium/bind9:9.20
     container_name: dnslab-ns1
     hostname: ns1
+    # named runs as root inside this container (the
+    # stock image drops to the `bind` user with -u).
+    # That is deliberate and lab-only: Lab 06's dynamic
+    # updates need named to write the zone journal
+    # (.jnl) into the bind-mounted zone directory, and
+    # the files in that directory belong to whoever
+    # cloned the repo on the host — an unprivileged
+    # named cannot write there on any host OS. A real
+    # server runs named unprivileged with a directory
+    # it owns; this container is a laptop lab, not a
+    # server. The journal files are git-ignored.
+    command: ["/usr/sbin/named", "-f", "-c", "/etc/bind/named.conf"]
     networks:
       dnslab:
         ipv4_address: 172.30.0.10
@@ -27,7 +39,9 @@ services:
     volumes:
       - ./dns/ns1/named.conf:/etc/bind/named.conf:ro
       - ./dns/ns1/rndc.key:/etc/bind/rndc.key:ro
-      - ./dns/ns1/zones:/etc/bind/zones:ro
+      # Writable on purpose: the dynamic zone's journal
+      # lives here (see the command override above).
+      - ./dns/ns1/zones:/etc/bind/zones
       - ns1-cache:/var/cache/bind
       - ns1-lib:/var/lib/bind
 

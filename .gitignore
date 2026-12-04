@@ -23,5 +23,9 @@ scratch/
 *.bak
 *.plain
 
+# BIND journal files, created by dynamic updates
+# (Lab 06) next to the zone files they belong to
+*.jnl
+
 # The learner's own capstone incident report
 labs/capstone/incident-report.md

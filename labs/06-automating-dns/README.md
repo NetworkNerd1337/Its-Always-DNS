@@ -145,8 +145,14 @@ docker compose exec client dig @ns1 laptop.dyn.corp.lab +short
 
 Expected: `172.30.0.99`. The record exists, and no
 zone file on disk contains it — it lives in `ns1`'s
-journal until the zone is dumped. Check that the
-resolver sees it too:
+journal (`dns/ns1/zones/db.dyn.corp.lab.jnl`) until
+the zone is dumped. The journal file is git-ignored;
+on Linux it is owned by root inside the container, so
+if you ever need to remove it by hand, do it from
+inside the container
+(`docker compose exec ns1 rm -f /etc/bind/zones/*.jnl`)
+or run `tools/reset-lab.sh`, which does that for you.
+Check that the resolver sees it too:
 
 ```bash
 docker compose exec client dig @resolver laptop.dyn.corp.lab +short

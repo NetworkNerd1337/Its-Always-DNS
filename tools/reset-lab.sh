@@ -12,6 +12,15 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+# Drop the dynamic zone's journal first, from inside
+# the container (it runs as root there): otherwise the
+# records Lab 06 added with nsupdate would survive the
+# reset — the journal lives on disk next to the zone
+# file. Zone files themselves are never touched — if
+# you edited one by hand and want the original back,
+# use git checkout on the file instead.
+docker compose exec -T ns1 rm -f /etc/bind/zones/*.jnl 2>/dev/null || true
+
 docker compose down -v
 docker compose up -d
 echo "Stack is back up. Give named a few seconds, then:"

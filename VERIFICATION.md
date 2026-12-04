@@ -74,7 +74,7 @@ trust.
   forbidden-word lists are defined (the test skips its
   own directory, same as the sibling repos).
 
-## Four real bugs found and fixed by validation
+## Five real bugs found and fixed by validation
 
 1. **Lab 02 starter zone was invalid.** The MX and TXT
    records had no owner name, so they inherited the
@@ -131,6 +131,26 @@ trust.
    generator emit the glue A record whenever the
    nameserver is in-zone. A repo test now asserts the
    glue record is present in the generated output.
+5. **Dynamic updates failed with SERVFAIL because
+   named could not write the journal (found by CI, in
+   the Lab 06 drill).** The zone directory was mounted
+   read-only (`:ro`), so when `nsupdate` added a
+   record to `dyn.corp.lab`, named could not create
+   the journal file next to the zone and the update
+   failed with SERVFAIL. Fixed two ways: the zones
+   mount is now writable, and `ns1` runs named as
+   root inside its container (the stock image drops to
+   the `bind` user with `-u bind`, and that user
+   cannot write to a directory owned by whoever
+   cloned the repo on the host — on any host OS).
+   Running named as root is lab-only and documented
+   in the Compose file; a real server runs named
+   unprivileged with a directory it owns. `*.jnl` is
+   git-ignored, the Lab 06 README explains the journal
+   file and its ownership quirk, and `reset-lab.sh`
+   now removes the journal from inside the container
+   so a reset is really a reset. A repo test requires
+   the writable zones mount and the root command.
 
 ## Not verified here
 
