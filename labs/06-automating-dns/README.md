@@ -35,12 +35,19 @@ The source of truth for this lab is
 zone: lab.example
 ttl: 300
 nameserver: ns1.lab.example.
+nameserver_ip: 172.30.0.10
 admin: admin.lab.example.
 records:
   - { name: www, type: A, value: 172.30.0.80 }
   - { name: api, type: A, value: 172.30.0.80 }
   - { name: blog, type: CNAME, value: www.lab.example. }
 ```
+
+`nameserver_ip` is the glue record: `ns1` lives
+inside its own zone, so the zone has to carry an
+address for it — a zone whose nameserver has no A
+record will not load at all, and `named-checkzone`
+will tell you so.
 
 Add a record of your own — a name, a type, an address:
 

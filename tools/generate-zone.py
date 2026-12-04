@@ -15,10 +15,17 @@ Example records.yaml (see labs/06-automating-dns/):
     zone: lab.example
     ttl: 300
     nameserver: ns1.lab.example.
+    nameserver_ip: 172.30.0.10
     admin: admin.lab.example.
     records:
       - { name: www, type: A, value: 172.30.0.80 }
       - { name: blog, type: CNAME, value: www.lab.example. }
+
+The nameserver_ip is the glue record: a nameserver
+that lives inside its own zone needs an address
+record in that zone, or named-checkzone refuses to
+load it. Omit it only when the nameserver is outside
+the zone.
 """
 
 import sys
@@ -52,6 +59,22 @@ def generate(source: Path) -> str:
     serial = int(date.today().strftime("%Y%m%d") + "01")
     out = [HEADER.format(ttl=ttl, zone=zone, source=source.name,
                          ns=ns, admin=admin, serial=serial)]
+    # Glue: a nameserver that lives inside its own zone
+    # needs an address record in that zone, or
+    # named-checkzone refuses to load it ("NS has no
+    # address records"). Only emit it when the YAML
+    # gives an address for the nameserver.
+    ns_ip = data.get("nameserver_ip")
+    if ns_ip:
+        host = ns.rstrip(".")
+        if host == zone:
+            short = "@"
+        elif host.endswith("." + zone):
+            short = host[: -len(zone) - 1]
+        else:
+            short = None
+        if short is not None:
+            out.append(f"{short:<10} IN A      {ns_ip}\n")
     for record in data.get("records", []):
         name = record["name"]
         rtype = record["type"]

@@ -249,6 +249,11 @@ def test_generate_zone_produces_parseable_zone():
     assert serial and re.fullmatch(r"\d{10}", serial)
     assert ("www", "A", "172.30.0.80") in records
     assert ("blog", "CNAME", "www.lab.example.") in records
+    # Glue: the nameserver lives inside its own zone,
+    # so the generated file must carry an A record for
+    # it — without one, named-checkzone refuses to load
+    # the zone (found by CI in the Lab 06 drill).
+    assert ("ns1", "A", "172.30.0.10") in records
     tmp_path.unlink()
 
 

@@ -41,8 +41,10 @@ trust.
 - **Real BIND validation** (bind9-utils 9.18.39
   installed locally for this check):
   - `named-checkzone`: all 4 plain zones, all 4 view
-    zones, the Lab 02 starter zone, and a generated
-    zone — **all OK**.
+    zones, and the Lab 02 starter zone — **all OK**.
+    The generated zone from Lab 06 initially FAILED
+    `named-checkzone` (see bug 4); it passes now that
+    the generator emits the glue record.
   - `named-checkconf`: `ns1`, `ns2`, and the views
     config — **all OK**. The Lab 05 view-swap (external
     view first) also passes `named-checkconf`. Note:
@@ -72,7 +74,7 @@ trust.
   forbidden-word lists are defined (the test skips its
   own directory, same as the sibling repos).
 
-## Three real bugs found and fixed by validation
+## Four real bugs found and fixed by validation
 
 1. **Lab 02 starter zone was invalid.** The MX and TXT
    records had no owner name, so they inherited the
@@ -113,6 +115,22 @@ trust.
    instead of handing a dead server to the next step.
    A repo test now requires an `options` block with a
    `directory` in every `named.conf`.
+4. **The generator wrote a zone its own nameserver
+   could not serve (found by CI, in the Lab 06
+   drill).** `generate-zone.py` wrote an SOA and an NS
+   pointing at `ns1.lab.example.` but no address
+   record for `ns1` itself — and a nameserver that
+   lives inside its own zone needs glue, so
+   `named-checkzone` refused the file ("NS
+   'ns1.lab.example' has no address records"). The
+   earlier claim that a generated zone passed
+   `named-checkzone` was wrong: only the repo's
+   minimal Python parser had checked the output, and
+   it does not enforce glue. Fixed by adding
+   `nameserver_ip` to `records.yaml` and having the
+   generator emit the glue A record whenever the
+   nameserver is in-zone. A repo test now asserts the
+   glue record is present in the generated output.
 
 ## Not verified here
 
