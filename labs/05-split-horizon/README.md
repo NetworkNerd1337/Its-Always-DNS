@@ -46,6 +46,13 @@ load it:
 - The `external` view matches `any`.
 - Each view has its own `corp.lab` and `example.lab`
   zone files, under `dns/ns1/zones/views/`.
+- The `options` block is the same as the plain
+  config's, and it is not optional garnish. `directory
+  "/var/cache/bind"` gives named a writable working
+  directory for its DNSSEC files; named runs as the
+  `bind` user, and without it the container starts and
+  dies within seconds. If you ever write a `named.conf`
+  from scratch, the `options` block comes first.
 - The external zone files use `203.0.113.0/24` —
   TEST-NET-3, an address range reserved for
   documentation. Those are stand-in "public" addresses,
@@ -191,6 +198,16 @@ Expected: `172.30.0.80`.
   views file has a syntax error, or a zone file path is
   wrong. `docker compose logs ns1` names the line.
   Restore with `switch-back.sh`.
+- **The ns1 container exits right after switching:**
+  it starts, then stops within seconds, and every
+  `docker compose exec` says the service "is not
+  running". That means named itself died on startup —
+  the usual cause is a `named.conf` with no `options`
+  block, so named has no writable working directory
+  for its DNSSEC files. `docker compose logs ns1`
+  shows the error. Restore with `switch-back.sh` and
+  check the `options` block is present in the views
+  config.
 - **The outside client gets the INTERNAL answer:** the
   query went to the wrong address. The outside client
   must ask `@172.31.0.10` (ns1's outside address), not

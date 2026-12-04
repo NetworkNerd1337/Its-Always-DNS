@@ -22,6 +22,27 @@ controls {
         inet 127.0.0.1 port 953 allow { localhost; } keys { "rndc-key"; };
 };
 
+# The options block is the same as the plain config's,
+# and it is NOT optional. named runs as the `bind`
+# user inside the container and needs a writable
+# working directory for its DNSSEC files
+# (managed-keys.jnl). Without `directory`, named starts
+# from a directory it cannot write to and exits within
+# seconds — the container looks "Started" and then it
+# is gone, with no query ever answered. Views inherit
+# the global options, so allow-transfer / also-notify
+# keep ns2 fed from the internal view.
+options {
+        directory "/var/cache/bind";
+        listen-on port 53 { any; };
+        listen-on-v6 { none; };
+        allow-query { any; };
+        recursion no;
+        allow-recursion { none; };
+        allow-transfer { 172.30.0.11; };
+        also-notify { 172.30.0.11; };
+};
+
 acl "internal" { 172.30.0.0/24; 127.0.0.1; };
 
 view "internal" {

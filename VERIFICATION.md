@@ -45,7 +45,12 @@ trust.
     zone — **all OK**.
   - `named-checkconf`: `ns1`, `ns2`, and the views
     config — **all OK**. The Lab 05 view-swap (external
-    view first) also passes `named-checkconf`.
+    view first) also passes `named-checkconf`. Note:
+    `named-checkconf` checks syntax only — it did NOT
+    catch the missing-`options` startup failure in bug
+    3 below, which only shows up when named actually
+    runs. The views config now carries the full
+    `options` block, and a repo test requires it.
   - `named-checkconf -z`: loads all 4 zones from the
     ns1 config.
 - **Every sed the scripts perform was simulated** on
@@ -67,7 +72,7 @@ trust.
   forbidden-word lists are defined (the test skips its
   own directory, same as the sibling repos).
 
-## Two real bugs found and fixed by validation
+## Three real bugs found and fixed by validation
 
 1. **Lab 02 starter zone was invalid.** The MX and TXT
    records had no owner name, so they inherited the
@@ -86,6 +91,28 @@ trust.
    `ns1`). Fixed with `extra_hosts` entries for
    `ns1`/`ns2`/`resolver` in the client (and `ns1` in
    `client-outside`), and a test asserting they exist.
+3. **Lab 05 views config killed named on startup
+   (found by CI, not by local validation).** The views
+   config shipped with no `options` block at all, so
+   named had no writable working directory for its
+   DNSSEC files — it runs as the `bind` user, and the
+   container's working directory is not writable by
+   it. The container showed "Started" and died within
+   two seconds; every later `docker compose exec`
+   failed with "service ns1 is not running", failing
+   the Lab 05 drill. `named-checkconf` and
+   `named-checkconf -z` both passed on the broken
+   config — they check syntax and zone loading, not
+   whether named can start. Fixed by giving the views
+   config the same `options` block as the plain config
+   (`directory "/var/cache/bind"`, listen, recursion,
+   transfer to ns2), with a comment explaining why it
+   is required. The switch scripts now poll `rndc
+   status` for up to 30 seconds instead of a fixed
+   `sleep 2`, so a dead name server fails loudly
+   instead of handing a dead server to the next step.
+   A repo test now requires an `options` block with a
+   `directory` in every `named.conf`.
 
 ## Not verified here
 

@@ -159,6 +159,26 @@ def test_named_conf_braces_balance():
         assert "rndc.key" in text, f"{conf} does not include the rndc key"
 
 
+def test_every_named_conf_has_options_with_directory():
+    # Regression test for the first CI failure: the views
+    # config shipped with no options block at all, so
+    # named had no writable working directory for its
+    # DNSSEC files and the container died seconds after
+    # starting. Every named.conf must carry the block.
+    for conf in [
+        ROOT / "dns" / "ns1" / "named.conf",
+        ROOT / "dns" / "ns2" / "named.conf",
+        ROOT / "dns" / "ns1" / "views" / "named.conf.views",
+    ]:
+        text = conf.read_text()
+        assert re.search(r"options\s*\{", text), (
+            f"{conf} has no options block"
+        )
+        assert 'directory "/var/cache/bind"' in text, (
+            f"{conf} has no writable directory option"
+        )
+
+
 def test_compose_file_names_the_whole_stack():
     compose = yaml.safe_load((ROOT / "docker-compose.yml").read_text())
     services = compose["services"]

@@ -19,6 +19,24 @@ else
 fi
 
 docker compose restart ns1
-sleep 2
+
+# named takes a moment to come up. Wait until it answers
+# rndc before declaring success — a fixed sleep is a race,
+# and if named dies on a bad config this fails loudly
+# instead of handing a dead server to the next step.
+ready=0
+for _ in $(seq 1 30); do
+    if docker compose exec -T ns1 rndc status >/dev/null 2>&1; then
+        ready=1
+        break
+    fi
+    sleep 1
+done
+if [ "$ready" -eq 0 ]; then
+    echo "ns1 did not come up after the restart. What named said:"
+    docker compose logs ns1 --tail 20
+    exit 1
+fi
+
 docker compose exec -T ns1 named-checkconf
 echo "ns1 is back on the plain config."
