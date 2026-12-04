@@ -1,0 +1,25 @@
+$TTL 300
+$ORIGIN example.lab.
+; example.lab — the company's public-facing zone.
+@       IN      SOA     ns1.corp.lab. admin.corp.lab. (
+                                2026120301 ; serial
+                                3600       ; refresh (1 hour)
+                                600        ; retry (10 minutes)
+                                604800     ; expire (1 week)
+                                60         ; minimum (negative cache TTL)
+                                )
+        IN      NS      ns1.corp.lab.
+        IN      NS      ns2.corp.lab.
+        IN      MX      10 mail.example.lab.
+        IN      TXT     "v=spf1 -all"
+
+www     IN      A       172.30.0.80
+www     IN      AAAA    2001:db8::80
+api     IN      A       172.30.0.80
+mail    IN      A       172.30.0.80
+
+; Aliases: these names are not servers, they just point
+; at www. Lab 02 traces one end to end.
+blog    IN      CNAME   www.example.lab.
+shop    IN      CNAME   www.example.lab.
+cdn     IN      CNAME   www.example.lab.

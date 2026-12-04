@@ -1,0 +1,191 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python3 -m pip install -r requirements.txt
+
+      - name: Compile every Python file
+        run: |
+          find . -name '*.py' -not -path './.git/*' -not -path './.venv/*' -print0 \
+            | xargs -0 python3 -m py_compile
+
+      - name: Validate every YAML file
+        run: |
+          python3 -m pip install pyyaml
+          python3 -c "
+          import glob, sys, yaml
+          bad = []
+          # The ** glob skips hidden directories, so .github needs its
+          # own pattern — otherwise the workflow files themselves are
+          # never validated.
+          patterns = ['**/*.yml', '**/*.yaml',
+                      '.github/**/*.yml', '.github/**/*.yaml']
+          paths = sorted({p for pat in patterns
+                          for p in glob.glob(pat, recursive=True)})
+          for path in paths:
+              if '.git/' in path or '.venv/' in path:
+                  continue
+              try:
+                  with open(path) as f:
+                      yaml.safe_load(f)
+              except yaml.YAMLError as exc:
+                  bad.append((path, exc))
+          if bad:
+              for path, exc in bad:
+                  print(f'{path}: {exc}')
+              sys.exit(1)
+          print(f'All {len(paths)} YAML files are valid.')
+          "
+
+      - name: Syntax-check every shell script
+        run: |
+          find . -name '*.sh' -not -path './.git/*' -print0 \
+            | xargs -0 -n1 bash -n
+
+      - name: ShellCheck every shell script
+        run: |
+          if ! command -v shellcheck >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+          fi
+          find . -name '*.sh' -not -path './.git/*' -print0 \
+            | xargs -0 shellcheck --severity=warning
+
+      - name: Run the repo tests (wiki links, lab structure, zone files)
+        run: |
+          python3 -m pytest tests/ -v
+
+      - name: Install DNS tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq dnsutils
+
+      - name: Bring up the lab stack
+        run: |
+          docker compose up -d
+          # named and unbound need a moment before they
+          # answer. Wait for ns1 to resolve a lab name.
+          for _ in $(seq 1 30); do
+            if docker compose exec -T client dig +short @ns1 www.corp.lab | grep -q "172.30.0.80"; then
+              echo "ns1 is answering."
+              break
+            fi
+            sleep 1
+          done
+          docker compose exec -T client dig +short @ns1 www.corp.lab | grep -q "172.30.0.80"
+
+      - name: Validate configs inside the name servers
+        run: |
+          docker compose exec -T ns1 named-checkconf
+          docker compose exec -T ns2 named-checkconf
+          docker compose exec -T ns1 named-checkzone corp.lab /etc/bind/zones/db.corp.lab
+          docker compose exec -T ns1 named-checkzone example.lab /etc/bind/zones/db.example.lab
+          docker compose exec -T ns1 named-checkzone 0.30.172.in-addr.arpa /etc/bind/zones/db.172.30.0
+          docker compose exec -T ns1 named-checkzone dyn.corp.lab /etc/bind/zones/db.dyn.corp.lab
+
+      - name: Lab 02 drill — records resolve on both servers and the resolver
+        run: |
+          test "$(dig +short @172.30.0.10 www.corp.lab A)" = "172.30.0.80"
+          test "$(dig +short @172.30.0.11 www.corp.lab A)" = "172.30.0.80"
+          test "$(dig +short @172.30.0.53 www.corp.lab A)" = "172.30.0.80"
+          dig +short @172.30.0.10 blog.example.lab | grep -q "www.example.lab"
+          dig +short @172.30.0.10 blog.example.lab | grep -q "172.30.0.80"
+          test "$(dig +short @172.30.0.10 -x 172.30.0.80)" = "web.corp.lab."
+          test "$(dig +short @172.30.0.10 corp.lab MX)" = "10 mail.corp.lab."
+          # The client container resolves lab names with no
+          # @server at all, because its resolver is the lab
+          # resolver — the "company laptop" experience.
+          docker compose exec -T client dig +short www.corp.lab | grep -q "172.30.0.80"
+          docker compose exec -T client curl -fsS http://www.corp.lab/ | grep -q "Hello from the dnslab web server"
+
+      - name: Lab 03 drill — cached TTL counts down
+        run: |
+          TTL1=$(dig +noall +answer @172.30.0.53 temp.corp.lab A | awk '{print $2}')
+          sleep 5
+          TTL2=$(dig +noall +answer @172.30.0.53 temp.corp.lab A | awk '{print $2}')
+          echo "TTL went $TTL1 -> $TTL2"
+          test "$TTL2" -lt "$TTL1"
+          # NXDOMAIN is cached too: the same missing name
+          # answers NXDOMAIN twice in a row.
+          dig @172.30.0.53 nosuchname.corp.lab | grep -q "status: NXDOMAIN"
+          dig @172.30.0.53 nosuchname.corp.lab | grep -q "status: NXDOMAIN"
+
+      - name: Lab 04 drill — diagnose script on a healthy stack, then a broken one
+        run: |
+          bash labs/04-its-always-dns/diagnose.sh | tee /tmp/diag-healthy.txt
+          grep -q "ALL LAYERS OK" /tmp/diag-healthy.txt
+          bash labs/04-its-always-dns/break.sh ns1-down
+          if bash labs/04-its-always-dns/diagnose.sh | grep -q "ALL LAYERS OK"; then
+            echo "diagnose.sh passed on a broken stack — it should have failed."
+            exit 1
+          fi
+          echo "diagnose.sh correctly failed with ns1 down."
+          bash labs/04-its-always-dns/fix.sh
+          bash labs/04-its-always-dns/diagnose.sh | grep -q "ALL LAYERS OK"
+
+      - name: Lab 05 drill — views serve different answers inside and outside
+        run: |
+          bash labs/05-split-horizon/switch-to-views.sh
+          docker compose exec -T ns1 named-checkconf
+          test "$(docker compose exec -T client dig +short @172.30.0.10 www.corp.lab A)" = "172.30.0.80"
+          test "$(docker compose exec -T client-outside dig +short @172.31.0.10 www.corp.lab A)" = "203.0.113.80"
+          # Internal-only names do not exist from outside.
+          docker compose exec -T client-outside dig @172.31.0.10 intranet.corp.lab | grep -q "status: NXDOMAIN"
+          docker compose exec -T client dig +short @172.30.0.10 intranet.corp.lab | grep -q "172.30.0.80"
+          bash labs/05-split-horizon/switch-back.sh
+          test "$(docker compose exec -T client dig +short @172.30.0.10 www.corp.lab A)" = "172.30.0.80"
+
+      - name: Lab 06 drill — generate a zone, add a record with nsupdate, health check
+        run: |
+          python3 tools/generate-zone.py labs/06-automating-dns/records.yaml /tmp/generated.db.lab
+          docker compose cp /tmp/generated.db.lab ns1:/tmp/generated.db.lab
+          docker compose exec -T ns1 named-checkzone lab.example /tmp/generated.db.lab
+          docker compose exec -T client nsupdate <<'EOF'
+          server 172.30.0.10
+          zone dyn.corp.lab
+          update add laptop.dyn.corp.lab 300 A 172.30.0.99
+          send
+          EOF
+          test "$(dig +short @172.30.0.10 laptop.dyn.corp.lab A)" = "172.30.0.99"
+          docker compose exec -T client nsupdate <<'EOF'
+          server 172.30.0.10
+          zone dyn.corp.lab
+          update delete laptop.dyn.corp.lab A
+          send
+          EOF
+          bash tools/dns-health-check.sh
+
+      - name: Capstone drill — verify fails on broken, passes on fixed
+        run: |
+          bash labs/capstone/verify.sh
+          echo "verify.sh passed on the healthy stack."
+          bash labs/capstone/break-it.sh
+          if bash labs/capstone/verify.sh; then
+            echo "verify.sh passed on a broken stack — it should have failed."
+            exit 1
+          fi
+          echo "verify.sh correctly failed on the broken stack."
+          bash labs/capstone/fix-it.sh
+          bash labs/capstone/verify.sh
+          echo "verify.sh passed on the fixed stack."
+
+      - name: Tear down the lab stack
+        if: always()
+        run: |
+          docker compose down -v

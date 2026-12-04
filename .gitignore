@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Docker / Compose
+.docker/
+
+# Lab scratch (your own notes, exports, local test runs)
+scratch/
+
+# Zone backups made by the lab break/fix scripts
+*.bak
+*.plain
+
+# The learner's own capstone incident report
+labs/capstone/incident-report.md

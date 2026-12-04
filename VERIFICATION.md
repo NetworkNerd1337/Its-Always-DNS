@@ -1,0 +1,133 @@
+# Verification
+
+How this repo was checked, what passed, and what was
+*not* checked — so nobody has to take any of it on
+trust.
+
+## Pinned versions (all verified live, 2026-12-03)
+
+| Component | Pinned version | Verified how |
+| --- | --- | --- |
+| BIND 9 image | `internetsystemsconsortium/bind9:9.20` | Docker Hub API tags; ISC README calls 9.20 "current stable" (9.18 is EOL, 9.21 is the development branch) |
+| Unbound image | `mvance/unbound:1.22.0` | Docker Hub API tags |
+| nginx image | `nginx:1.31.2-alpine` | Docker Hub API tags |
+| Alpine (client image) | `alpine:3.24` | Docker Hub API tags; `bind-tools` 9.20.30, `curl` 8.23.0, `bash` 5.3.9 confirmed in the v3.24 APKINDEX |
+| `actions/checkout` | `v7` (v7.0.1 latest) | GitHub API releases/latest |
+| `actions/setup-python` | `v7` (v7.1.0 latest) | GitHub API tags |
+| pytest | `9.2.0` | PyPI |
+| PyYAML | `6.0.4` | PyPI |
+| Docker Compose | v2 (bundled with Docker) | No release number claimed; CI checks `docker compose version` |
+
+## Verified live in this sandbox
+
+- **pytest: 14 passed** (`python3 -m pytest tests/ -v`) —
+  wiki links resolve, Next chain closes the loop, every
+  lab has a README with "Check your work", zone files
+  parse (SOA serials, NS records, A/AAAA validity,
+  CNAME targets with trailing dots), `named.conf` braces
+  balance, the Compose file names the whole stack, the
+  resolver forwards the lab zones, `bump-serial.py`
+  increments, `generate-zone.py` output parses.
+- **ShellCheck: clean** (`--severity=warning`) on all
+  12 shell scripts.
+- **bash -n: clean** on all 12 shell scripts.
+- **YAML: 4 files valid** (2 workflows, Compose file,
+  Lab 06 `records.yaml`). The CI step installs PyYAML
+  first and validates `.github/**` explicitly, because
+  Python `**` globs skip hidden directories.
+- **py_compile: clean** on both Python tools.
+- **`docker compose config -q`: passes** — the Compose
+  file validates without a daemon.
+- **Real BIND validation** (bind9-utils 9.18.39
+  installed locally for this check):
+  - `named-checkzone`: all 4 plain zones, all 4 view
+    zones, the Lab 02 starter zone, and a generated
+    zone — **all OK**.
+  - `named-checkconf`: `ns1`, `ns2`, and the views
+    config — **all OK**. The Lab 05 view-swap (external
+    view first) also passes `named-checkconf`.
+  - `named-checkconf -z`: loads all 4 zones from the
+    ns1 config.
+- **Every sed the scripts perform was simulated** on
+  copies of the real zone files: Lab 03 temp
+  break/restore, Lab 04 stale-cache break/restore, Lab
+  06 www break/restore, capstone fault 1 (`files`
+  record), Lab 02 CNAME typo + restore + SOA break
+  (`named-checkzone` fails with exit 1 on the broken
+  SOA, as the lab intends).
+- **`bump-serial.py` CLI run**: increment and explicit
+  `--set` both work. **`generate-zone.py` CLI run**:
+  produces a valid zone file from `records.yaml`.
+- **`check-env.sh` run here: 9 passed, 1 failed** —
+  the only failure is "Docker daemon is responding",
+  because this sandbox has no Docker daemon. Every
+  other check passes, including Compose validation.
+- **grep clean** for placeholders and attribution: the
+  only hits are in `tests/test_lab_files.py`, where the
+  forbidden-word lists are defined (the test skips its
+  own directory, same as the sibling repos).
+
+## Two real bugs found and fixed by validation
+
+1. **Lab 02 starter zone was invalid.** The MX and TXT
+   records had no owner name, so they inherited the
+   *previous* record's name (`blog`) — and a name with
+   a CNAME cannot have any other record.
+   `named-checkzone` refused the file ("CNAME and other
+   data"). Fixed by giving the MX and TXT explicit `@`
+   owners, with a comment explaining the trap. The
+   shipped zone files were already correct (their
+   ownerless records follow the SOA/NS block, where the
+   owner is `@`).
+2. **Bare service names would not resolve in the
+   client.** The client sets `dns: 172.30.0.53`, which
+   replaces Docker's embedded DNS — so `dig @ns1`
+   would fail (Unbound knows nothing about bare
+   `ns1`). Fixed with `extra_hosts` entries for
+   `ns1`/`ns2`/`resolver` in the client (and `ns1` in
+   `client-outside`), and a test asserting they exist.
+
+## Not verified here
+
+- **`docker compose up` was never run in this
+  sandbox** — it has no Docker daemon. No container
+  was started, and no live `dig` query was ever run
+  against the stack. That verification lives in CI:
+  the workflow brings the stack up in the runner and
+  runs real `dig` drills for Labs 02–06 and the
+  capstone (including `named-checkconf` and
+  `named-checkzone` inside the name servers, zone
+  transfer to `ns2`, the views switch, `nsupdate`, and
+  the break → verify-fails → fix → verify-passes
+  capstone loop).
+- **The example outputs in the lab READMEs** are
+  labelled as examples. Where a number can change
+  (Docker/Compose versions, `example.com`'s address,
+  root-server lists in `dig +trace`), the README says
+  so.
+- **The capstone's fourth fault differs from the
+  plan.** The plan listed "firewall blocking UDP 53";
+  the shipped fault is a stale cached answer instead.
+  A UDP block needs `iptables` inside the name-server
+  container, which the stock BIND 9 image does not
+  ship and would require a custom image plus
+  `NET_ADMIN` — fragile on learner laptops. The stale
+  cache exercises the same diagnostic muscle (compare
+  the authority against the cache) and is
+  deterministic everywhere. Lab 04 still teaches
+  UDP-vs-TCP diagnosis (`dig +tcp` vs `+notcp`) as a
+  technique.
+
+## Lab notes
+
+- The `rndc` key in `dns/ns1/rndc.key` (shared with
+  `ns2`) is a **lab key**: it is the same on every
+  learner's laptop, it is checked into the repo on
+  purpose, and it must never be used on a real server.
+  The file says so.
+- `dyn.corp.lab` accepts unauthenticated updates from
+  the lab network (`allow-update { 172.30.0.0/24; }`).
+  That is also lab-only, and `named.conf` says so.
+- The external view zone files use `203.0.113.0/24`
+  (TEST-NET-3, reserved for documentation) as stand-in
+  "public" addresses. Nothing there is a real server.

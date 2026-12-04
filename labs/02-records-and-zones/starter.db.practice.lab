@@ -1,0 +1,35 @@
+$TTL 300
+$ORIGIN practice.lab.
+; practice.lab — YOUR zone. Fill in the blanks, load it
+; into ns1 (see the Lab 02 README), and prove it works.
+;
+; Rules: names without a trailing dot get $ORIGIN
+; appended. The admin contact uses a dot, not @.
+@       IN      SOA     ns1.practice.lab. admin.practice.lab. (
+                                2026120301 ; serial
+                                3600       ; refresh (1 hour)
+                                600        ; retry (10 minutes)
+                                604800     ; expire (1 week)
+                                60         ; minimum (negative cache TTL)
+                                )
+        IN      NS      ns1.corp.lab.
+        IN      NS      ns2.corp.lab.
+
+; The web server. Point www at it:
+www     IN      A       172.30.0.80
+
+; A CNAME: blog is not a server, it is another name for
+; www. Remember the trailing dot on the target:
+blog    IN      CNAME   www.practice.lab.
+
+; Mail: an MX record, plus the A record for the mail host.
+; The MX belongs to the zone apex, so it needs the
+; explicit @ owner — a record with no owner inherits
+; the PREVIOUS record's name, and the previous record
+; here is blog (which already has a CNAME: a name with
+; a CNAME cannot have any other record).
+@       IN      MX      10 mail.practice.lab.
+mail    IN      A       172.30.0.80
+
+; A TXT record — write anything true here:
+@       IN      TXT     "practice zone for Lab 02"

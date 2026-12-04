@@ -1,0 +1,16 @@
+[
+  "tests/test_lab_files.py::test_bump_serial_increments",
+  "tests/test_lab_files.py::test_compose_file_names_the_whole_stack",
+  "tests/test_lab_files.py::test_every_lab_has_a_readme_with_check_your_work",
+  "tests/test_lab_files.py::test_generate_zone_produces_parseable_zone",
+  "tests/test_lab_files.py::test_named_conf_braces_balance",
+  "tests/test_lab_files.py::test_no_placeholders_or_attribution",
+  "tests/test_lab_files.py::test_python_compiles",
+  "tests/test_lab_files.py::test_resolver_forwards_lab_zones",
+  "tests/test_lab_files.py::test_shell_scripts_have_shebangs_and_parse",
+  "tests/test_lab_files.py::test_view_zone_files_parse",
+  "tests/test_lab_files.py::test_zone_files_parse",
+  "tests/test_links.py::test_internal_links_resolve",
+  "tests/test_links.py::test_next_chain_unbroken",
+  "tests/test_links.py::test_wiki_pages_exist"
+]

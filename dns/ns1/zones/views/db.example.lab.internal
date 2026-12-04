@@ -1,0 +1,20 @@
+$TTL 300
+$ORIGIN example.lab.
+; example.lab as the INSIDE of the company sees it.
+@       IN      SOA     ns1.corp.lab. admin.corp.lab. (
+                                2026120301 ; serial
+                                3600       ; refresh
+                                600        ; retry
+                                604800     ; expire
+                                60         ; minimum
+                                )
+        IN      NS      ns1.corp.lab.
+        IN      NS      ns2.corp.lab.
+        IN      MX      10 mail.example.lab.
+
+www     IN      A       172.30.0.80
+api     IN      A       172.30.0.80
+mail    IN      A       172.30.0.80
+blog    IN      CNAME   www.example.lab.
+shop    IN      CNAME   www.example.lab.
+cdn     IN      CNAME   www.example.lab.

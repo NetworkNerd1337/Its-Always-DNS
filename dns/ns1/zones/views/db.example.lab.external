@@ -1,0 +1,22 @@
+$TTL 300
+$ORIGIN example.lab.
+; example.lab as the OUTSIDE world sees it.
+; 203.0.113.0/24 is TEST-NET-3, reserved for
+; documentation — stand-in "public" addresses.
+@       IN      SOA     ns1.corp.lab. admin.corp.lab. (
+                                2026120301 ; serial
+                                3600       ; refresh
+                                600        ; retry
+                                604800     ; expire
+                                60         ; minimum
+                                )
+        IN      NS      ns1.corp.lab.
+        IN      NS      ns2.corp.lab.
+        IN      MX      10 mail.example.lab.
+
+www     IN      A       203.0.113.80
+api     IN      A       203.0.113.80
+mail    IN      A       203.0.113.80
+blog    IN      CNAME   www.example.lab.
+shop    IN      CNAME   www.example.lab.
+cdn     IN      CNAME   www.example.lab.

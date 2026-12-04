@@ -1,0 +1,19 @@
+$TTL 300
+$ORIGIN 0.30.172.in-addr.arpa.
+; Reverse DNS for the lab network 172.30.0.0/24.
+; PTR records answer "who is this IP?" — the question
+; `dig -x 172.30.0.80` asks.
+@       IN      SOA     ns1.corp.lab. admin.corp.lab. (
+                                2026120301 ; serial
+                                3600       ; refresh (1 hour)
+                                600        ; retry (10 minutes)
+                                604800     ; expire (1 week)
+                                60         ; minimum (negative cache TTL)
+                                )
+        IN      NS      ns1.corp.lab.
+        IN      NS      ns2.corp.lab.
+
+10      IN      PTR     ns1.corp.lab.
+11      IN      PTR     ns2.corp.lab.
+53      IN      PTR     resolver.corp.lab.
+80      IN      PTR     web.corp.lab.

@@ -1,0 +1,57 @@
+# ns1 with BIND views — the Lab 05 configuration.
+#
+# Two views of the same zones. The "internal" view
+# matches clients on the lab network (172.30.0.0/24)
+# and answers with the real, internal addresses. The
+# "external" view matches everyone else and answers
+# with the public addresses — and says nothing at all
+# about the internal-only names.
+#
+# Rules that matter here:
+#   - Once you use views, EVERY zone must live inside a
+#     view. Nothing may sit at the top level.
+#   - Views are matched in order: the first match wins.
+#     The internal view must come first.
+#   - Lab 05 swaps this file in over named.conf and
+#     restarts ns1; switch-back.sh restores the plain
+#     config. Nothing in this file is loaded until then.
+
+include "/etc/bind/rndc.key";
+
+controls {
+        inet 127.0.0.1 port 953 allow { localhost; } keys { "rndc-key"; };
+};
+
+acl "internal" { 172.30.0.0/24; 127.0.0.1; };
+
+view "internal" {
+        match-clients { internal; };
+        recursion no;
+        allow-recursion { none; };
+
+        zone "corp.lab" {
+                type primary;
+                file "/etc/bind/zones/views/db.corp.lab.internal";
+        };
+
+        zone "example.lab" {
+                type primary;
+                file "/etc/bind/zones/views/db.example.lab.internal";
+        };
+};
+
+view "external" {
+        match-clients { any; };
+        recursion no;
+        allow-recursion { none; };
+
+        zone "corp.lab" {
+                type primary;
+                file "/etc/bind/zones/views/db.corp.lab.external";
+        };
+
+        zone "example.lab" {
+                type primary;
+                file "/etc/bind/zones/views/db.example.lab.external";
+        };
+};

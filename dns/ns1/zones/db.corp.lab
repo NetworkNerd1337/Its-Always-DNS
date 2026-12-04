@@ -1,0 +1,41 @@
+$TTL 300
+$ORIGIN corp.lab.
+; corp.lab — the company's internal zone.
+; Serial is date-based: YYYYMMDDNN. Bump it on EVERY
+; edit, or the secondary never picks the change up.
+@       IN      SOA     ns1.corp.lab. admin.corp.lab. (
+                                2026120301 ; serial
+                                3600       ; refresh (1 hour)
+                                600        ; retry (10 minutes)
+                                604800     ; expire (1 week)
+                                60         ; minimum (negative cache TTL)
+                                )
+        IN      NS      ns1.corp.lab.
+        IN      NS      ns2.corp.lab.
+        IN      MX      10 mail.corp.lab.
+        IN      TXT     "v=spf1 mx -all"
+
+; Name servers and the resolver itself.
+ns1     IN      A       172.30.0.10
+ns2     IN      A       172.30.0.11
+resolver IN     A       172.30.0.53
+
+; The web server answers for all of these names.
+web     IN      A       172.30.0.80
+www     IN      A       172.30.0.80
+www     IN      AAAA    2001:db8::80
+intranet IN     A       172.30.0.80
+mail    IN      A       172.30.0.80
+files   IN      A       172.30.0.80
+vpn     IN      A       172.30.0.80
+printer IN      A       172.30.0.80
+
+; A stale record, left over from a decommissioned server.
+; Nothing answers at 172.30.0.200 any more — the record
+; is still here because nobody cleaned it up. Lab 02
+; finds it; Lab 04 proves it is dead.
+old-www IN      A       172.30.0.200
+
+; Short TTL on purpose — Lab 03 watches this record
+; change and counts the seconds until the cache lets go.
+temp    60      IN      A       172.30.0.80

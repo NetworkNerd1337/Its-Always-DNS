@@ -1,0 +1,14 @@
+$TTL 60
+$ORIGIN dyn.corp.lab.
+; dyn.corp.lab — the dynamic zone for Lab 06.
+; It starts empty on purpose. The lab adds records to
+; it with nsupdate, no zone-file editing involved.
+@       IN      SOA     ns1.corp.lab. admin.corp.lab. (
+                                2026120301 ; serial
+                                3600       ; refresh (1 hour)
+                                600        ; retry (10 minutes)
+                                604800     ; expire (1 week)
+                                60         ; minimum (negative cache TTL)
+                                )
+        IN      NS      ns1.corp.lab.
+        IN      NS      ns2.corp.lab.

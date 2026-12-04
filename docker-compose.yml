@@ -1,0 +1,132 @@
+# dnslab — the reference stack for It's Always DNS.
+#
+# Six containers, one private network (plus a small
+# "outside" network so Lab 05 can ask the servers as a
+# stranger). Nothing here is published to the host except
+# the web server on 127.0.0.1:8080 and ns1 on
+# 127.0.0.1:8053 — DNS port 53 is deliberately NOT
+# published, because most laptops already run a resolver
+# there (systemd-resolved, macOS) and the fight is not
+# worth it. All DNS work happens inside the lab network
+# through the client container.
+
+services:
+  ns1:
+    image: internetsystemsconsortium/bind9:9.20
+    container_name: dnslab-ns1
+    hostname: ns1
+    networks:
+      dnslab:
+        ipv4_address: 172.30.0.10
+      outside:
+        ipv4_address: 172.31.0.10
+    ports:
+      # Ask ns1 from the host as an "external" client.
+      - "127.0.0.1:8053:53/udp"
+      - "127.0.0.1:8053:53/tcp"
+    volumes:
+      - ./dns/ns1/named.conf:/etc/bind/named.conf:ro
+      - ./dns/ns1/rndc.key:/etc/bind/rndc.key:ro
+      - ./dns/ns1/zones:/etc/bind/zones:ro
+      - ns1-cache:/var/cache/bind
+      - ns1-lib:/var/lib/bind
+
+  ns2:
+    image: internetsystemsconsortium/bind9:9.20
+    container_name: dnslab-ns2
+    hostname: ns2
+    networks:
+      dnslab:
+        ipv4_address: 172.30.0.11
+    volumes:
+      - ./dns/ns2/named.conf:/etc/bind/named.conf:ro
+      - ./dns/ns2/rndc.key:/etc/bind/rndc.key:ro
+      - ns2-cache:/var/cache/bind
+      - ns2-lib:/var/lib/bind
+
+  resolver:
+    image: mvance/unbound:1.22.0
+    container_name: dnslab-resolver
+    hostname: resolver
+    networks:
+      dnslab:
+        ipv4_address: 172.30.0.53
+    volumes:
+      - ./dns/resolver/unbound.conf:/opt/unbound/etc/unbound/unbound.conf:ro
+
+  client:
+    build: ./docker/client
+    container_name: dnslab-client
+    hostname: client
+    networks:
+      dnslab:
+    # The client is a "company laptop": its resolver is
+    # the lab resolver, so plain `dig www.corp.lab` and
+    # `curl http://www.corp.lab/` work with no @server.
+    dns:
+      - 172.30.0.53
+    # The dns: setting replaces Docker's embedded DNS,
+    # so bare service names (ns1, resolver) would stop
+    # resolving. /etc/hosts entries restore them — dig
+    # @ns1 works, and so does plain dig www.corp.lab.
+    extra_hosts:
+      - "ns1:172.30.0.10"
+      - "ns2:172.30.0.11"
+      - "resolver:172.30.0.53"
+    volumes:
+      # The lab scripts, so the client can run them
+      # (health check, diagnose, watch-ttl) on any host OS.
+      - ./tools:/tools:ro
+    command: ["sleep", "infinity"]
+    depends_on:
+      - ns1
+      - ns2
+      - resolver
+      - web
+
+  client-outside:
+    build: ./docker/client
+    container_name: dnslab-client-outside
+    hostname: client-outside
+    networks:
+      outside:
+    # No dns: entry — this machine is NOT on the company
+    # network. It asks ns1 directly, as the internet
+    # would, on ns1's outside address.
+    extra_hosts:
+      - "ns1:172.31.0.10"
+    command: ["sleep", "infinity"]
+    depends_on:
+      - ns1
+
+  web:
+    image: nginx:1.31.2-alpine
+    container_name: dnslab-web
+    hostname: web
+    networks:
+      dnslab:
+        ipv4_address: 172.30.0.80
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./docker/web/index.html:/usr/share/nginx/html/index.html:ro
+
+networks:
+  dnslab:
+    name: dnslab
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+  outside:
+    name: dnslab-outside
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.31.0.0/24
+
+volumes:
+  ns1-cache:
+  ns1-lib:
+  ns2-cache:
+  ns2-lib:
