@@ -99,17 +99,7 @@ reading path) is at
 
 ## The series
 
-This is one of a series of hands-on labs:
-
-- [Breaking Prod](https://github.com/NetworkNerd1337/Breaking-Prod) — network automation, Python, DevOps
-- [Deploy on Friday](https://github.com/NetworkNerd1337/Deploy-on-Friday) — CI/CD
-- [State of Confusion](https://github.com/NetworkNerd1337/State-of-Confusion) — Terraform
-- [Hallucination Station](https://github.com/NetworkNerd1337/Hallucination-Station) — LLM apps
-- [Assume Breach](https://github.com/NetworkNerd1337/Assume-Breach) — blue-team detection
-- [CrashLoopBackOff](https://github.com/NetworkNerd1337/CrashLoopBackOff) — Kubernetes
-- [SELECT * FROM Chaos](https://github.com/NetworkNerd1337/Select-Star-From-Chaos) — databases and SQL
-- [Permission Denied](https://github.com/NetworkNerd1337/Permission-Denied) — Linux fundamentals
-- **It's Always DNS** — DNS and networking (this repo)
+This is one of a series of hands-on labs — see the full list in [Breaking Prod](https://github.com/NetworkNerd1337/Breaking-Prod).
 
 ## Contributing
 
