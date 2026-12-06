@@ -2,7 +2,7 @@
 with a Check-your-work list, every script has a shebang and
 passes bash -n, every zone file parses, the Compose file
 names the whole stack, and the tree is clean of
-placeholders and attribution."""
+placeholders."""
 import ipaddress
 import re
 import subprocess
@@ -14,9 +14,6 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 LABS = sorted((ROOT / "labs").iterdir())
 FORBIDDEN = ["TODO", "FIXME", "XXX", "lorem ipsum"]
-# Assembled from parts so this file itself does not contain the
-# literal strings it is checking for.
-ATTRIBUTION = ["Built by " + "Muse", "Co-authored-by", "Muse"]
 
 ZONE_DIR = ROOT / "dns" / "ns1" / "zones"
 SOA_RE = re.compile(r"(\d{10})\s*;\s*serial")
@@ -30,7 +27,7 @@ def parse_zone(path):
 
     Understands $TTL/$ORIGIN lines, comments, the SOA
     block, and one record per line. It is a structural
-    check, not a replacement for named-checkzone — CI
+    check, not a replacement for named-checkzone, CI
     runs the real validator inside the name servers.
     """
     records = []
@@ -188,7 +185,7 @@ def test_compose_file_names_the_whole_stack():
     assert "unbound:1.22.0" in services["resolver"]["image"]
     assert "nginx:1.31.2-alpine" in services["web"]["image"]
     # The client sets dns: to the lab resolver, which
-    # replaces Docker's embedded DNS — so the bare
+    # replaces Docker's embedded DNS, so the bare
     # service names used by every dig @ns1 / @resolver
     # in the labs must come from /etc/hosts instead.
     client_hosts = services["client"].get("extra_hosts", [])
@@ -203,7 +200,7 @@ def test_dynamic_zone_journal_can_be_written():
     # the zone file lived in the read-only zones mount,
     # so named could not create its journal and nsupdate
     # failed with SERVFAIL. Then ns1 was run as root to
-    # work around that — and the server stopped
+    # work around that, and the server stopped
     # answering at all. The fix: the dynamic zone's file
     # is mounted singly into /var/lib/bind, a volume the
     # image owns, so the journal can be written there
@@ -274,13 +271,13 @@ def test_generate_zone_produces_parseable_zone():
     assert ("blog", "CNAME", "www.lab.example.") in records
     # Glue: the nameserver lives inside its own zone,
     # so the generated file must carry an A record for
-    # it — without one, named-checkzone refuses to load
+    # it, without one, named-checkzone refuses to load
     # the zone (found by CI in the Lab 06 drill).
     assert ("ns1", "A", "172.30.0.10") in records
     tmp_path.unlink()
 
 
-def test_no_placeholders_or_attribution():
+def test_no_placeholders():
     bad = []
     for path in ROOT.rglob("*"):
         if not path.is_file() or ".git" in path.parts:
@@ -291,7 +288,7 @@ def test_no_placeholders_or_attribution():
             text = path.read_text()
         except UnicodeDecodeError:
             continue
-        for needle in FORBIDDEN + ATTRIBUTION:
+        for needle in FORBIDDEN:
             if needle in text:
                 bad.append(f"{path}: {needle}")
     assert not bad, f"forbidden strings found: {bad}"

@@ -1,6 +1,6 @@
 $TTL 300
 $ORIGIN practice.lab.
-; practice.lab — YOUR zone. Fill in the blanks, load it
+; practice.lab, YOUR zone. Fill in the blanks, load it
 ; into ns1 (see the Lab 02 README), and prove it works.
 ;
 ; Rules: names without a trailing dot get $ORIGIN
@@ -24,12 +24,12 @@ blog    IN      CNAME   www.practice.lab.
 
 ; Mail: an MX record, plus the A record for the mail host.
 ; The MX belongs to the zone apex, so it needs the
-; explicit @ owner — a record with no owner inherits
+; explicit @ owner, a record with no owner inherits
 ; the PREVIOUS record's name, and the previous record
 ; here is blog (which already has a CNAME: a name with
 ; a CNAME cannot have any other record).
 @       IN      MX      10 mail.practice.lab.
 mail    IN      A       172.30.0.80
 
-; A TXT record — write anything true here:
+; A TXT record, write anything true here:
 @       IN      TXT     "practice zone for Lab 02"

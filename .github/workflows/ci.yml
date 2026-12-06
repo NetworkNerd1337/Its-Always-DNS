@@ -33,7 +33,7 @@ jobs:
           import glob, sys, yaml
           bad = []
           # The ** glob skips hidden directories, so .github needs its
-          # own pattern — otherwise the workflow files themselves are
+          # own pattern, otherwise the workflow files themselves are
           # never validated.
           patterns = ['**/*.yml', '**/*.yaml',
                       '.github/**/*.yml', '.github/**/*.yaml']
@@ -105,7 +105,7 @@ jobs:
           docker compose exec -T ns1 named-checkzone 0.30.172.in-addr.arpa /etc/bind/zones/db.172.30.0
           docker compose exec -T ns1 named-checkzone dyn.corp.lab /var/lib/bind/db.dyn.corp.lab
 
-      - name: Lab 02 drill — records resolve on both servers and the resolver
+      - name: Lab 02 drill, records resolve on both servers and the resolver
         run: |
           test "$(dig +short @172.30.0.10 www.corp.lab A)" = "172.30.0.80"
           test "$(dig +short @172.30.0.11 www.corp.lab A)" = "172.30.0.80"
@@ -116,11 +116,11 @@ jobs:
           test "$(dig +short @172.30.0.10 corp.lab MX)" = "10 mail.corp.lab."
           # The client container resolves lab names with no
           # @server at all, because its resolver is the lab
-          # resolver — the "company laptop" experience.
+          # resolver, the "company laptop" experience.
           docker compose exec -T client dig +short www.corp.lab | grep -q "172.30.0.80"
           docker compose exec -T client curl -fsS http://www.corp.lab/ | grep -q "Hello from the dnslab web server"
 
-      - name: Lab 03 drill — cached TTL counts down
+      - name: Lab 03 drill, cached TTL counts down
         run: |
           TTL1=$(dig +noall +answer @172.30.0.53 temp.corp.lab A | awk '{print $2}')
           sleep 5
@@ -132,20 +132,20 @@ jobs:
           dig @172.30.0.53 nosuchname.corp.lab | grep -q "status: NXDOMAIN"
           dig @172.30.0.53 nosuchname.corp.lab | grep -q "status: NXDOMAIN"
 
-      - name: Lab 04 drill — diagnose script on a healthy stack, then a broken one
+      - name: Lab 04 drill, diagnose script on a healthy stack, then a broken one
         run: |
           bash labs/04-its-always-dns/diagnose.sh | tee /tmp/diag-healthy.txt
           grep -q "ALL LAYERS OK" /tmp/diag-healthy.txt
           bash labs/04-its-always-dns/break.sh ns1-down
           if bash labs/04-its-always-dns/diagnose.sh | grep -q "ALL LAYERS OK"; then
-            echo "diagnose.sh passed on a broken stack — it should have failed."
+            echo "diagnose.sh passed on a broken stack, it should have failed."
             exit 1
           fi
           echo "diagnose.sh correctly failed with ns1 down."
           bash labs/04-its-always-dns/fix.sh
           bash labs/04-its-always-dns/diagnose.sh | grep -q "ALL LAYERS OK"
 
-      - name: Lab 05 drill — views serve different answers inside and outside
+      - name: Lab 05 drill, views serve different answers inside and outside
         run: |
           bash labs/05-split-horizon/switch-to-views.sh
           docker compose exec -T ns1 named-checkconf
@@ -157,7 +157,7 @@ jobs:
           bash labs/05-split-horizon/switch-back.sh
           test "$(docker compose exec -T client dig +short @172.30.0.10 www.corp.lab A)" = "172.30.0.80"
 
-      - name: Lab 06 drill — generate a zone, add a record with nsupdate, health check
+      - name: Lab 06 drill, generate a zone, add a record with nsupdate, health check
         run: |
           python3 tools/generate-zone.py labs/06-automating-dns/records.yaml /tmp/generated.db.lab
           docker compose cp /tmp/generated.db.lab ns1:/tmp/generated.db.lab
@@ -177,13 +177,13 @@ jobs:
           EOF
           bash tools/dns-health-check.sh
 
-      - name: Capstone drill — verify fails on broken, passes on fixed
+      - name: Capstone drill, verify fails on broken, passes on fixed
         run: |
           bash labs/capstone/verify.sh
           echo "verify.sh passed on the healthy stack."
           bash labs/capstone/break-it.sh
           if bash labs/capstone/verify.sh; then
-            echo "verify.sh passed on a broken stack — it should have failed."
+            echo "verify.sh passed on a broken stack, it should have failed."
             exit 1
           fi
           echo "verify.sh correctly failed on the broken stack."

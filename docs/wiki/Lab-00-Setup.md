@@ -1,4 +1,4 @@
-# Lab 00 — Setup
+# Lab 00: Setup
 
 Install Docker, start the `dnslab` stack (two BIND 9
 name servers, an Unbound resolver, a client, and a web
@@ -35,7 +35,7 @@ Six containers, all `Up`: `ns1`, `ns2`, `resolver`,
 
 ## Prove it works
 
-All DNS work happens inside the `client` container —
+All DNS work happens inside the `client` container,
 the "company laptop":
 
 ```bash
@@ -58,4 +58,4 @@ You want `10 passed, 0 failed out of 10.`
 Full lab, with every step and the troubleshooting list:
 [lab README](../../labs/00-setup).
 
-Next: [Lab 01 — Anatomy of a Lookup](Lab-01-Anatomy-of-a-Lookup)
+Next: [Lab 01: Anatomy of a Lookup](Lab-01-Anatomy-of-a-Lookup)

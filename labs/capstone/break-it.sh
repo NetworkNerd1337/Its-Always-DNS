@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# break-it.sh — break the lab in four ways at once.
+# break-it.sh, break the lab in four ways at once.
 #
 # Usage: bash labs/capstone/break-it.sh
 # Run from the repo root. Applies four faults to the
@@ -8,7 +8,7 @@
 # all back. Refuses to run twice without a fix in
 # between, so a second run cannot destroy the backup.
 #
-# The four faults (symptoms only — the causes are yours
+# The four faults (symptoms only, the causes are yours
 # to find):
 #   1. files.corp.lab works for some people and not others.
 #   2. Nothing in corp.lab resolves, but example.lab is fine.
@@ -22,7 +22,7 @@ cd "$(dirname "$0")/../.."
 BACKUP=/tmp/dnslab-capstone-backup
 if [ -d "$BACKUP" ]; then
     echo "A capstone backup already exists at $BACKUP."
-    echo "Run fix-it.sh first — break-it.sh refuses to run twice."
+    echo "Run fix-it.sh first, break-it.sh refuses to run twice."
     exit 1
 fi
 
@@ -53,7 +53,7 @@ echo "Fault 3 applied: blog.example.lab is down."
 
 # Fault 4: a stale cached answer. First put a wrong
 # answer in the zone with a long TTL, let the resolver
-# cache it, then fix the zone — the cache keeps lying.
+# cache it, then fix the zone, the cache keeps lying.
 sed -i -E 's/^www[[:space:]]+IN[[:space:]]+A[[:space:]]+172\.30\.0\.80/www 3600 IN A 172.30.0.99/' dns/ns1/zones/db.example.lab
 python3 tools/bump-serial.py dns/ns1/zones/db.example.lab >/dev/null
 docker compose exec -T ns1 rndc reload

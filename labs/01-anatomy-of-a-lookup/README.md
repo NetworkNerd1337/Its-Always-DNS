@@ -1,4 +1,4 @@
-# Lab 01 — Anatomy of a Lookup
+# Lab 01: Anatomy of a Lookup
 
 ## Objective
 
@@ -6,7 +6,7 @@ Trace a DNS lookup from the moment you type a name to
 the moment an answer comes back. You will tell a
 recursive lookup apart from an iterative one, read a
 `dig +trace` from root to answer, and learn what
-`resolv.conf` actually does — by watching your own
+`resolv.conf` actually does, by watching your own
 resolver do it.
 
 ## Prerequisites
@@ -33,19 +33,19 @@ Every DNS conversation is one of two kinds:
   authoritative server answers.
 
 Run both kinds against your own stack. First, the
-recursive question — the client asks the resolver, and
+recursive question, the client asks the resolver, and
 the resolver does all the work:
 
 ```bash
 docker compose exec client dig www.corp.lab
 ```
 
-Look at the flags in the answer: `qr rd ra` — `rd`
+Look at the flags in the answer: `qr rd ra`, `rd`
 means "recursion desired" (the client asked for it)
 and `ra` means "recursion available" (the resolver
 did it).
 
-Now the iterative question — ask `ns1` directly. `ns1`
+Now the iterative question, ask `ns1` directly. `ns1`
 is authoritative-only, so it will not go and find
 anything for you:
 
@@ -53,7 +53,7 @@ anything for you:
 docker compose exec client dig @ns1 www.corp.lab
 ```
 
-The flags here are just `qr aa` — `aa` means
+The flags here are just `qr aa`, `aa` means
 "authoritative answer", and there is no `ra`, because
 `ns1` does not do recursion. Ask it for a name it does
 not own and watch what happens:
@@ -70,7 +70,7 @@ Example output (trimmed):
 
 `REFUSED`, not an answer and not a referral. An
 authoritative-only server refuses to do your homework.
-That refusal is correct behaviour — and it is the first
+That refusal is correct behaviour, and it is the first
 thing to check when a server "isn't answering".
 
 ### 2. Trace the whole chain
@@ -83,7 +83,7 @@ first:
 docker compose exec client dig +trace example.com | head -40
 ```
 
-Example output (trimmed — the exact root server
+Example output (trimmed, the exact root server
 addresses change over time):
 
 ```
@@ -110,7 +110,7 @@ Now trace a lab name:
 docker compose exec client dig +trace www.corp.lab
 ```
 
-It fails — and the failure is the lesson. `.lab` is not
+It fails, and the failure is the lesson. `.lab` is not
 a real TLD, so the root servers have no delegation for
 it. The trace dies at the root with a referral to
 nothing. That is why the lab resolver forwards `.lab`
@@ -135,8 +135,8 @@ One line, and it is the whole reason plain `dig
 www.corp.lab` works inside the client: the container
 was started with `dns: 172.30.0.53` in
 `docker-compose.yml`, so Docker wrote the lab resolver
-into its `resolv.conf`. Every tool on the client —
-`dig`, `curl`, `getent` — reads this file.
+into its `resolv.conf`. Every tool on the client,
+`dig`, `curl`, `getent`, reads this file.
 
 Now look at your laptop's resolver for comparison:
 
@@ -145,7 +145,7 @@ cat /etc/resolv.conf
 ```
 
 On macOS or Linux with systemd-resolved you will see
-`127.0.0.53` or your router's address — something that
+`127.0.0.53` or your router's address, something that
 knows nothing about `corp.lab`. That is why `curl
 http://www.corp.lab/` fails on your laptop and works in
 the client: same name, different resolver, different
@@ -162,13 +162,13 @@ docker compose exec client dig @resolver www.example.lab
 
 The sections, top to bottom:
 
-- **QUESTION SECTION** — what you asked.
-- **ANSWER SECTION** — the answer, with its TTL (300:
+- **QUESTION SECTION**: what you asked.
+- **ANSWER SECTION**: the answer, with its TTL (300:
   the answer is good for 300 seconds).
-- **AUTHORITY SECTION** — which servers are
+- **AUTHORITY SECTION**: which servers are
   authoritative for the zone (`ns1.corp.lab.` and
   `ns2.corp.lab.`).
-- **ADDITIONAL SECTION** — the IP addresses of those
+- **ADDITIONAL SECTION**: the IP addresses of those
   servers, so the resolver does not have to look them
   up separately (this is "glue").
 
@@ -180,7 +180,7 @@ docker compose exec client dig @resolver www.example.lab | grep "Query time"
 docker compose exec client dig @resolver www.example.lab | grep "Query time"
 ```
 
-The first query takes a few milliseconds — the resolver
+The first query takes a few milliseconds; the resolver
 had to ask `ns1`. The second takes 0 msec: the answer
 was sitting in the resolver's cache. Caching is Lab 03.
 
@@ -200,7 +200,7 @@ b.iana-servers.net.
 ```
 
 Then ask one of those authoritative servers directly
-for the address — the iterative step, by hand:
+for the address, the iterative step, by hand:
 
 ```bash
 docker compose exec client dig @a.iana-servers.net example.com +short
@@ -224,7 +224,7 @@ server, then ask it.
       `REFUSED`.
 - [ ] `dig +trace example.com` shows the root, the
       `com.` TLD, and the `example.com.` name servers.
-- [ ] `dig +trace www.corp.lab` fails at the root —
+- [ ] `dig +trace www.corp.lab` fails at the root,
       and you can say why.
 - [ ] `cat /etc/resolv.conf` inside the client shows
       `nameserver 172.30.0.53`.
@@ -240,7 +240,7 @@ server, then ask it.
 - **`dig @ns1 www.google.com` returns NOERROR with an
   empty answer instead of REFUSED:** you are running an
   older `ns1` config. `docker compose restart ns1` and
-  retry — the shipped config sets `recursion no`.
+  retry, the shipped config sets `recursion no`.
 - **Query time is 0 msec on the FIRST query:** the
   answer was already cached from an earlier lab step.
   Ask for a name you have not queried yet (for
@@ -248,4 +248,4 @@ server, then ask it.
 
 ## Next
 
-[Lab 02 — Records & Zones](../02-records-and-zones)
+[Lab 02: Records & Zones](../02-records-and-zones)

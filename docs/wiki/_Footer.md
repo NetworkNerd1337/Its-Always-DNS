@@ -1,1 +1,1 @@
-It's Always DNS — DNS and networking fundamentals. Free, and not for sale. Apache 2.0. Copyright 2026 Ryan Thomas Huff.
+It's Always DNS is free and not for sale. Apache License 2.0. Part of the Infrastructure Fundamentals Series. More series live on the [Learning Labs](https://ryanthomashuff.com/learning-labs/) page. These pages come from `docs/wiki/` in the repo; see [Maintaining This Wiki](Maintaining-This-Wiki).

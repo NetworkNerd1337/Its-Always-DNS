@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# fix-it.sh — undo everything break-it.sh did.
+# fix-it.sh, undo everything break-it.sh did.
 #
 # Usage: bash labs/capstone/fix-it.sh
 # Run from the repo root. Restores the zone files and
@@ -7,7 +7,7 @@
 # HIGHER than the broken zones reached (a secondary
 # ignores a zone whose serial went backwards), reloads
 # ns1, and restarts the resolver to flush its cache.
-# Safe to run when nothing is broken — it just restores
+# Safe to run when nothing is broken, it just restores
 # and restarts.
 set -euo pipefail
 

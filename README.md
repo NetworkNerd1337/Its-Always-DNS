@@ -1,10 +1,10 @@
 # It's Always DNS
 
 A learning lab for teaching DNS and networking
-fundamentals — by running real name servers on your
+fundamentals, by running real name servers on your
 laptop, breaking them on purpose, and fixing them.
 
-> Every outage is DNS until proven otherwise — and half
+> Every outage is DNS until proven otherwise, and half
 > the time, it really is DNS. This series teaches you how
 > names actually resolve, how to read what `dig` is
 > telling you, and how to prove whether the problem is
@@ -22,7 +22,7 @@ laptop, breaking them on purpose, and fixing them.
 Novice to intermediate learners. You have used the
 internet, and you have probably blamed DNS for something
 at least once. No prior DNS administration experience is
-assumed — Lab 01 starts from the question "what happens
+assumed. Lab 01 starts from the question "what happens
 when you type a name into a browser?" and the capstone
 expects you to have done the labs in order.
 
@@ -35,7 +35,7 @@ secondary, with zone transfer), an Unbound recursive
 resolver (the "company resolver" every client points
 at), a client container with `dig`, `host`, `nslookup`
 and `curl`, and a tiny web server with a real name in
-the zone — so you can prove the site loads when DNS
+the zone, so you can prove the site loads when DNS
 works, and prove it is DNS when it does not.
 
 Why containers and not a VM: DNS servers are just
@@ -64,7 +64,7 @@ makes you fix it.
 
 Each lab README has an objective, prerequisites, steps,
 expected output, and a "Check your work" list. Every lab
-is functional — you run real queries against real name
+is functional, you run real queries against real name
 servers, not read about them.
 
 ## Prerequisites
@@ -81,7 +81,7 @@ servers, not read about them.
 Cost: **$0**. Everything runs on your laptop. BIND,
 Unbound, nginx and Alpine are free, and there is nothing
 to buy. The lab zones (`*.lab`) are private to your
-machine — nothing here touches real DNS.
+machine, nothing here touches real DNS.
 
 ## Quick start
 
@@ -99,7 +99,16 @@ reading path) is at
 
 ## The series
 
-This is one of a series of hands-on labs — see the full list in [Breaking Prod](https://github.com/NetworkNerd1337/Breaking-Prod).
+This is one of six labs in the Infrastructure Fundamentals Series. Same formula every time: one thing, built up lab by lab, on your laptop, for $0. Pick any of them, start at Lab 00, and go in order inside that repo. You don't need to have done the others first.
+
+- [Permission Denied](https://github.com/NetworkNerd1337/Permission-Denied): Linux fundamentals on a real Ubuntu VM
+- **It's Always DNS** (this repo): DNS and networking with BIND and Unbound
+- [Blind Spot](https://github.com/NetworkNerd1337/Blind-Spot): observability with Prometheus, Grafana, Loki and Tempo
+- [SELECT \* FROM Chaos](https://github.com/NetworkNerd1337/Select-Star-From-Chaos): databases and SQL, with PostgreSQL in Docker
+- [Merge Conflict](https://github.com/NetworkNerd1337/Merge-Conflict): Git and GitHub, untangling a real repo
+- [Works On My Machine](https://github.com/NetworkNerd1337/Works-On-My-Machine): self hosting with Docker Compose
+
+More series live on the [Learning Labs](https://ryanthomashuff.com/learning-labs/) page.
 
 ## Contributing
 
@@ -109,6 +118,6 @@ add a lab that is reading-only.
 
 ## License
 
-Apache 2.0 — see [LICENSE](LICENSE). Free, and not for sale.
+Apache 2.0, see [LICENSE](LICENSE). Free, and not for sale.
 
 Copyright 2026 Ryan Thomas Huff

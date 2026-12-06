@@ -1,6 +1,6 @@
 $TTL 300
 $ORIGIN example.lab.
-; example.lab — the company's public-facing zone.
+; example.lab, the company's public-facing zone.
 @       IN      SOA     ns1.corp.lab. admin.corp.lab. (
                                 2026120301 ; serial
                                 3600       ; refresh (1 hour)

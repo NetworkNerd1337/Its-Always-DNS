@@ -1,4 +1,4 @@
-# Capstone — The Internet Is Down (It's DNS)
+# Capstone: The Internet Is Down (It's DNS)
 
 Monday morning, four things wrong at once. The
 tickets are piling up. Diagnose by layer, fix all four
@@ -8,7 +8,7 @@ incident report.
 ## The four reports
 
 1. **"files.corp.lab works for some people and not
-   others."** Half the office gets `172.30.0.99` — an
+   others."** Half the office gets `172.30.0.99`; an
    address nothing answers on.
 2. **"Nothing in corp.lab resolves, but example.lab is
    fine."** Every internal name fails. The public zone
@@ -30,32 +30,32 @@ bash labs/04-its-always-dns/diagnose.sh   # diagnose by layer
 bash labs/capstone/verify.sh        # must pass again
 ```
 
-Work the faults in this order — each one teaches a
+Work the faults in this order; each one teaches a
 different comparison:
 
-- **Fault 1 — compare ns1 against ns2.** When two
+- **Fault 1: compare ns1 against ns2.** When two
   authoritative servers disagree, one has data the
   other does not, and the serial tells you which is
   behind.
-- **Fault 2 — compare the resolver against ns1.** When
+- **Fault 2: compare the resolver against ns1.** When
   the server answers and the resolver does not, the
-  fault is in the path between them — the resolver's
+  fault is in the path between them; the resolver's
   forwarding.
-- **Fault 3 — read the status code.** SERVFAIL means
+- **Fault 3: read the status code.** SERVFAIL means
   the server chased something it cannot resolve.
   Follow the CNAME chain by hand until it loops.
-- **Fault 4 — compare the cache against the authority.**
+- **Fault 4: compare the cache against the authority.**
   When the authority is right and the cache is wrong,
-  the zone is already fixed — flush the cache, do not
+  the zone is already fixed, flush the cache, do not
   edit the zone again.
 
 Fault 4 will still be failing after you fix faults
-1–3, and it will look like your fixes did not work.
+1 to 3, and it will look like your fixes did not work.
 They did. The cache is a separate fault with a
 separate fix, and it is the last one to clear.
 
 Stuck? `bash labs/capstone/fix-it.sh` restores
-everything — that is the recovery procedure, and
+everything, that is the recovery procedure, and
 knowing it exists is part of the job. But try the
 manual fixes first.
 

@@ -1,10 +1,10 @@
-# dnslab — the reference stack for It's Always DNS.
+# dnslab, the reference stack for It's Always DNS.
 #
 # Six containers, one private network (plus a small
 # "outside" network so Lab 05 can ask the servers as a
 # stranger). Nothing here is published to the host except
 # the web server on 127.0.0.1:8080 and ns1 on
-# 127.0.0.1:8053 — DNS port 53 is deliberately NOT
+# 127.0.0.1:8053, DNS port 53 is deliberately NOT
 # published, because most laptops already run a resolver
 # there (systemd-resolved, macOS) and the fight is not
 # worth it. All DNS work happens inside the lab network
@@ -78,7 +78,7 @@ services:
       - 172.30.0.53
     # The dns: setting replaces Docker's embedded DNS,
     # so bare service names (ns1, resolver) would stop
-    # resolving. /etc/hosts entries restore them — dig
+    # resolving. /etc/hosts entries restore them, dig
     # @ns1 works, and so does plain dig www.corp.lab.
     extra_hosts:
       - "ns1:172.30.0.10"
@@ -101,7 +101,7 @@ services:
     hostname: client-outside
     networks:
       outside:
-    # No dns: entry — this machine is NOT on the company
+    # No dns: entry, this machine is NOT on the company
     # network. It asks ns1 directly, as the internet
     # would, on ns1's outside address.
     extra_hosts:

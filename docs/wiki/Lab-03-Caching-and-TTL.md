@@ -1,4 +1,4 @@
-# Lab 03 — Caching & TTL
+# Lab 03: Caching & TTL
 
 Watch DNS caching happen in real time: a TTL counting
 down, an old answer lingering after a fix, and a
@@ -23,7 +23,7 @@ bash labs/03-caching-and-ttl/watch-ttl.sh temp.corp.lab
 ## Change a record, watch the old answer linger
 
 Change `temp` to `172.30.0.99`, bump the serial,
-reload — then ask both servers:
+reload, then ask both servers:
 
 ```bash
 docker compose exec client dig @ns1 temp.corp.lab +short
@@ -33,7 +33,7 @@ docker compose exec client dig @resolver temp.corp.lab +short
 `@ns1` says `.99` (new). `@resolver` says `.80`
 (old). The zone is fixed and the resolver still lies
 to you, because the TTL has not expired. Nothing is
-broken — this is caching working as designed, and the
+broken, this is caching working as designed, and the
 reason every DNS change comes with a "wait for
 propagation" warning. Wait out the TTL and ask again.
 
@@ -43,7 +43,7 @@ propagation" warning. Wait out the TTL and ask again.
 docker compose exec client dig @resolver nosuchname.corp.lab
 ```
 
-Status `NXDOMAIN` — and the second query comes from
+Status `NXDOMAIN`, and the second query comes from
 cache (query time 0 msec), with the SOA `minimum`
 timer (60 seconds) as its TTL. The resolver cached the
 fact that the name does NOT exist. Create a record
@@ -62,4 +62,4 @@ done when the TTL has expired everywhere that matters.
 Full lab, with every step and the troubleshooting list:
 [lab README](../../labs/03-caching-and-ttl).
 
-Next: [Lab 04 — "It's Always DNS"](Lab-04-Its-Always-DNS)
+Next: [Lab 04: "It's Always DNS"](Lab-04-Its-Always-DNS)

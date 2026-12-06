@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# switch-back.sh — restore ns1's plain config.
+# switch-back.sh, restore ns1's plain config.
 #
 # Usage: bash labs/05-split-horizon/switch-back.sh
 # Run from the repo root. Restores named.conf from the
@@ -15,13 +15,13 @@ if [ -f dns/ns1/named.conf.plain ]; then
     rm -f dns/ns1/named.conf.plain
     echo "Plain config restored."
 else
-    echo "No backup found — the plain config is already in place (or was never backed up)."
+    echo "No backup found, the plain config is already in place (or was never backed up)."
 fi
 
 docker compose restart ns1
 
 # named takes a moment to come up. Wait until it answers
-# rndc before declaring success — a fixed sleep is a race,
+# rndc before declaring success, a fixed sleep is a race,
 # and if named dies on a bad config this fails loudly
 # instead of handing a dead server to the next step.
 ready=0

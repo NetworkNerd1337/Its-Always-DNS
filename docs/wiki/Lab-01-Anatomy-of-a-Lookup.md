@@ -1,4 +1,4 @@
-# Lab 01 — Anatomy of a Lookup
+# Lab 01: Anatomy of a Lookup
 
 Trace a DNS lookup from the moment you type a name to
 the moment an answer comes back: recursive vs
@@ -13,7 +13,7 @@ iterative, root to TLD to authoritative, and what
   and `ra` (recursion available).
 - **Iterative:** "I do not know, but here is who might."
   Resolvers ask each other this way. `ns1` is
-  authoritative-only — it answers with flag `aa` and
+  authoritative-only, it answers with flag `aa` and
   no `ra`, and refuses names it does not own:
 
 ```bash
@@ -50,7 +50,7 @@ it up on the internet.
 docker compose exec client cat /etc/resolv.conf
 ```
 
-One line — `nameserver 172.30.0.53` — is the whole
+One line, `nameserver 172.30.0.53`, is the whole
 reason plain `dig www.corp.lab` works inside the
 client. Your laptop's `resolv.conf` points somewhere
 else entirely, which is why the same name fails there.
@@ -64,10 +64,10 @@ docker compose exec client dig @resolver www.example.lab | grep "Query time"
 ```
 
 The first query takes a few milliseconds (the resolver
-asked `ns1`); the second takes 0 msec — the answer was
+asked `ns1`); the second takes 0 msec; the answer was
 cached. Caching is Lab 03.
 
 Full lab, with every step and the troubleshooting list:
 [lab README](../../labs/01-anatomy-of-a-lookup).
 
-Next: [Lab 02 — Records & Zones](Lab-02-Records-and-Zones)
+Next: [Lab 02: Records & Zones](Lab-02-Records-and-Zones)

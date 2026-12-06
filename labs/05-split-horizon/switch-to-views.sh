@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# switch-to-views.sh — put ns1 on the split-horizon config.
+# switch-to-views.sh, put ns1 on the split-horizon config.
 #
 # Usage: bash labs/05-split-horizon/switch-to-views.sh
 # Run from the repo root. Backs up the plain named.conf
@@ -19,7 +19,7 @@ cp dns/ns1/views/named.conf.views dns/ns1/named.conf
 docker compose restart ns1
 
 # named takes a moment to come up. Wait until it answers
-# rndc before declaring success — a fixed sleep is a race,
+# rndc before declaring success, a fixed sleep is a race,
 # and if named dies on a bad config this fails loudly
 # instead of handing a dead server to the next step.
 ready=0

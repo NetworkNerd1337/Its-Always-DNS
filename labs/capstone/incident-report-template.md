@@ -1,4 +1,4 @@
-# Incident Report — The Internet Is Down (It's DNS)
+# Incident Report: The Internet Is Down (It's DNS)
 
 Fill this in after the capstone. Save your copy as
 `incident-report.md` in this directory. One section
@@ -9,9 +9,9 @@ per fault, plus the summary at the end.
 - **Date:**
 - **Duration (break to all checks passing):**
 - **Impact (who could not do what):**
-- **Detection (how was it noticed — a user report, or a check?):**
+- **Detection (how was it noticed; a user report, or a check?):**
 
-## Fault 1 — files.corp.lab works for some people
+## Fault 1: files.corp.lab works for some people
 
 - **What users saw:**
 - **Evidence (dig output, serials):**
@@ -19,7 +19,7 @@ per fault, plus the summary at the end.
 - **Fix:**
 - **What would have caught it earlier:**
 
-## Fault 2 — nothing in corp.lab resolves
+## Fault 2: nothing in corp.lab resolves
 
 - **What users saw:**
 - **Evidence (dig output):**
@@ -27,7 +27,7 @@ per fault, plus the summary at the end.
 - **Fix:**
 - **What would have caught it earlier:**
 
-## Fault 3 — blog.example.lab is down
+## Fault 3: blog.example.lab is down
 
 - **What users saw:**
 - **Evidence (dig output, status code):**
@@ -35,7 +35,7 @@ per fault, plus the summary at the end.
 - **Fix:**
 - **What would have caught it earlier:**
 
-## Fault 4 — www.example.lab shows the old answer
+## Fault 4: www.example.lab shows the old answer
 
 - **What users saw:**
 - **Evidence (dig output, TTL):**

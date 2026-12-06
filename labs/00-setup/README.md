@@ -1,4 +1,4 @@
-# Lab 00 — Setup
+# Lab 00: Setup
 
 ## Objective
 
@@ -24,7 +24,7 @@ server answers a query for a name you own.
 Docker Engine 24 or newer, with Compose v2 bundled in.
 Install it for your host OS:
 
-**Linux** — install Docker Engine from your
+**Linux**: install Docker Engine from your
 distribution's packages or from
 [docs.docker.com](https://docs.docker.com/engine/install/).
 On Ubuntu:
@@ -38,11 +38,11 @@ sudo usermod -aG docker "$USER"
 Log out and back in after the `usermod`, or run the
 commands below with `sudo`.
 
-**macOS** — install Docker Desktop from
+**macOS**: install Docker Desktop from
 [docker.com](https://www.docker.com/products/docker-desktop/).
 It includes Compose v2.
 
-**Windows** — install Docker Desktop from
+**Windows**: install Docker Desktop from
 [docker.com](https://www.docker.com/products/docker-desktop/).
 It includes Compose v2. You need Windows 10 or 11 with
 WSL 2 enabled; the installer walks you through it.
@@ -61,7 +61,7 @@ Docker version 28.0.0, build 1234567
 Docker Compose version v2.34.0
 ```
 
-(Your versions will be newer — the shape is what
+(Your versions will be newer; the shape is what
 matters: a `docker` that answers, and a `docker compose`
 that answers.)
 
@@ -121,7 +121,7 @@ and `web` is the site the lab names point at.
 
 ### 4. Ask your own name server a question
 
-All DNS work happens inside the `client` container —
+All DNS work happens inside the `client` container,
 that is the "company laptop". Ask `ns1` directly:
 
 ```bash
@@ -137,10 +137,10 @@ www.corp.lab.           300     IN      A       172.30.0.80
 
 That answer came from a name server running on your
 laptop, for a zone you own. `www.corp.lab` does not
-exist on the internet — it exists because your `ns1`
+exist on the internet; it exists because your `ns1`
 says it does.
 
-Now ask the resolver, the way a normal client would —
+Now ask the resolver, the way a normal client would,
 no `@server`, just the name:
 
 ```bash
@@ -175,12 +175,12 @@ And from your laptop's own browser (not the container):
 curl http://127.0.0.1:8080/
 ```
 
-That works too — the web server is published on
+That works too, the web server is published on
 `127.0.0.1:8080`. But `curl http://www.corp.lab/` from
 your laptop will fail: your laptop does not use the lab
 resolver, so it has no idea what `www.corp.lab` is.
-That difference — same name, works in one place, fails
-in another — is the whole subject of this series.
+That difference (same name, works in one place, fails
+in another) is the whole subject of this series.
 
 ### 6. Run the check script
 
@@ -231,7 +231,7 @@ PASS: At least 2 GB free disk
   change the published port in `docker-compose.yml`.
 - **`dig @ns1` says `connection timed out`:** the
   containers are still starting. Wait a few seconds and
-  retry — `named` takes a moment to load its zones.
+  retry, `named` takes a moment to load its zones.
 - **`dig www.corp.lab` from the client says NXDOMAIN
   or SERVFAIL:** the resolver is not up yet, or the
   client container started before the resolver did.
@@ -243,4 +243,4 @@ PASS: At least 2 GB free disk
 
 ## Next
 
-[Lab 01 — Anatomy of a Lookup](../01-anatomy-of-a-lookup)
+[Lab 01: Anatomy of a Lookup](../01-anatomy-of-a-lookup)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# fix.sh — undo everything break.sh can do.
+# fix.sh, undo everything break.sh can do.
 #
 # Usage: bash labs/04-its-always-dns/fix.sh
 # Run from the repo root. Restarts any stopped

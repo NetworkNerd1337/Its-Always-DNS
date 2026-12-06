@@ -1,6 +1,6 @@
 $TTL 60
 $ORIGIN dyn.corp.lab.
-; dyn.corp.lab — the dynamic zone for Lab 06.
+; dyn.corp.lab, the dynamic zone for Lab 06.
 ; It starts empty on purpose. The lab adds records to
 ; it with nsupdate, no zone-file editing involved.
 @       IN      SOA     ns1.corp.lab. admin.corp.lab. (

@@ -1,4 +1,4 @@
-# Lab 06 — Automating DNS
+# Lab 06: Automating DNS
 
 ## Objective
 
@@ -7,7 +7,7 @@ zone file from a YAML source of truth, validate it
 before it ever reaches a name server, add and remove
 records with `nsupdate` while the server is running,
 and schedule a health check that proves the DNS is
-still right — every fifteen minutes, whether or not
+still right, every fifteen minutes, whether or not
 anyone is watching.
 
 ## Prerequisites
@@ -22,7 +22,7 @@ anyone is watching.
 
 Hand-edited zone files drift. Two people edit the same
 file, one of them forgets the serial, and the secondary
-serves last month's zone — Lab 03's second clock, and
+serves last month's zone. Lab 03's second clock, and
 the capstone's first fault. The fix is the same one
 every other part of infrastructure learned years ago:
 humans edit a simple data file, and a machine generates
@@ -45,11 +45,11 @@ records:
 
 `nameserver_ip` is the glue record: `ns1` lives
 inside its own zone, so the zone has to carry an
-address for it — a zone whose nameserver has no A
+address for it, a zone whose nameserver has no A
 record will not load at all, and `named-checkzone`
 will tell you so.
 
-Add a record of your own — a name, a type, an address:
+Add a record of your own: a name, a type, an address:
 
 ```yaml
   - { name: status, type: A, value: 172.30.0.80 }
@@ -66,10 +66,10 @@ cat /tmp/lab.example.db
 
 The output is a complete zone file: SOA with today's
 date as the serial, NS, and one line per record from
-the YAML. Read it once, end to end — the generator is
+the YAML. Read it once, end to end; the generator is
 only as good as its input, and the input is yours.
 
-Now validate it the way a pipeline would — inside
+Now validate it the way a pipeline would, inside
 `ns1`, with the same tool BIND itself uses:
 
 ```bash
@@ -86,8 +86,8 @@ OK
 
 `named-checkzone` is the gate. A zone file that fails
 it never reaches a name server. Try breaking the YAML
-— delete a value, or put a word where an address goes
-— regenerate, and watch `named-checkzone` refuse it.
+delete a value, or put a word where an address goes
+regenerate, and watch `named-checkzone` refuse it.
 That refusal is the whole point: the error is caught
 here, on your laptop, instead of in production at
 2 a.m.
@@ -115,7 +115,7 @@ docker compose exec client dig @ns1 www.lab.example +short
 docker compose exec client dig @ns1 status.lab.example +short
 ```
 
-Expected: `172.30.0.80` for both — including the
+Expected: `172.30.0.80` for both, including the
 record you added. The YAML is now the truth, and the
 zone file is just its output. If the two ever disagree,
 regenerate; never hand-edit the output.
@@ -123,13 +123,13 @@ regenerate; never hand-edit the output.
 ### 4. Dynamic updates with nsupdate
 
 Some records change too often for the edit-generate-
-reload cycle — a laptop that gets a new address, a
+reload cycle, a laptop that gets a new address, a
 service that registers itself. For those, BIND accepts
 updates over the DNS protocol itself, with `nsupdate`.
 
 The `dyn.corp.lab` zone accepts updates from the lab
 network (see the `allow-update` line in
-`dns/ns1/named.conf` — and note the comment above it:
+`dns/ns1/named.conf`, and note the comment above it:
 this is a lab-only setting, never a production one).
 Add a record without touching any file:
 
@@ -144,7 +144,7 @@ docker compose exec client dig @ns1 laptop.dyn.corp.lab +short
 ```
 
 Expected: `172.30.0.99`. The record exists, and no
-zone file on disk contains it — it lives in `ns1`'s
+zone file on disk contains it; it lives in `ns1`'s
 journal, inside the container at
 `/var/lib/bind/db.dyn.corp.lab.jnl`, until the zone is
 dumped. The journal lives in a Docker volume, not in
@@ -176,7 +176,7 @@ why this lab's open update rule is marked lab-only.
 
 ### 5. A health check that runs itself
 
-A zone that nobody checks will drift — Lab 02's stale
+A zone that nobody checks will drift. Lab 02's stale
 record proved that. The repo ships a health check,
 `tools/dns-health-check.sh`: it asks the resolver for
 the names that must always resolve, and fails loudly
@@ -216,10 +216,10 @@ repo):
 
 (Windows: Task Scheduler can run the same command on
 the same schedule. The lab works without the cron step
-— the point is the check, not the scheduler.)
+the point is the check, not the scheduler.)
 
 Prove the check catches a real fault. Break a record
-on purpose — point `www` at the dead `.99` address —
+on purpose (point `www` at the dead `.99` address)
 and run the check by hand:
 
 ```bash
@@ -231,7 +231,7 @@ sleep 5
 docker compose exec -T client bash /tools/dns-health-check.sh; echo "exit code: $?"
 ```
 
-(Restarting the resolver flushes its cache — Lab 03
+(Restarting the resolver flushes its cache. Lab 03
 again. Without the restart, the check would keep
 seeing the cached good answer for up to 300 seconds,
 and a monitoring check that queries through a cache
@@ -273,7 +273,7 @@ Expected: `ALL CHECKS PASSED`.
 ## Troubleshooting
 
 - **`named-checkzone` says `loading from master file
-  /tmp/lab.example.db failed`:** read the error line —
+  /tmp/lab.example.db failed`:** read the error line,
   it names the record and the problem. Usually a
   missing value in the YAML, or a CNAME target without
   its trailing dot.
@@ -293,4 +293,4 @@ Expected: `ALL CHECKS PASSED`.
 
 ## Next
 
-[Capstone — The Internet Is Down (It's DNS)](../capstone)
+[Capstone: The Internet Is Down (It's DNS)](../capstone)

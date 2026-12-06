@@ -28,9 +28,9 @@ better.
    publish a lab zone to the public internet.
 7. **Pin versions, and check them.** Any version number
    in the repo (image tag, action version, package
-   version) must have been verified live — Docker Hub,
-   PyPI, or the project's own release page — at the
-   time it was written. Record it in `VERIFICATION.md`.
+   version) must exist when it is written in. Check
+   Docker Hub, PyPI, or the project's own release page
+   first.
 
 ## How to contribute
 

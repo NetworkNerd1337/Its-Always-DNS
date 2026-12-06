@@ -7,7 +7,7 @@ The serial is the first number on the line above the
 "; serial" comment, in the usual date-based YYYYMMDDNN
 form. With no second argument the serial is incremented
 by one. With a second argument (a 10-digit number) the
-serial is set to exactly that value — used by the
+serial is set to exactly that value, used by the
 capstone fix script, which must set a serial higher
 than the one the broken zone reached.
 
@@ -15,7 +15,7 @@ Every other line is kept byte-identical.
 
 Why this exists: BIND secondaries only pull a zone when
 the serial goes UP. Editing a zone without bumping the
-serial is the single most common DNS mistake there is —
+serial is the single most common DNS mistake there is,
 and the capstone's first fault.
 """
 

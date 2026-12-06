@@ -2,7 +2,7 @@
 
 Real failure modes from the labs, and what to do about
 them. Start with `bash labs/04-its-always-dns/diagnose.sh`
-— it checks every layer in order and names the first
+it checks every layer in order and names the first
 one that fails.
 
 ## "connection timed out; no servers could be reached"
@@ -24,7 +24,7 @@ is broken, or a firewall is dropping the packets.
 The server is up and refusing to do the work. `ns1`
 is authoritative-only: it answers for zones it owns
 and refuses everything else. If you expected an
-answer, you asked the wrong server — ask the resolver
+answer, you asked the wrong server, ask the resolver
 instead.
 
 ## "status: SERVFAIL"
@@ -34,7 +34,7 @@ Follow the CNAME chain by hand, one hop at a time, and
 look for a loop. Check the zone loaded at all:
 `docker compose logs ns1` shows load errors with line
 numbers. SERVFAIL from the resolver for a lab name
-usually means the forward is broken — check
+usually means the forward is broken, check
 `dns/resolver/unbound.conf` and restart the resolver.
 
 ## "status: NXDOMAIN" for a name that should exist
@@ -54,7 +54,7 @@ usually means the forward is broken — check
 
 Compare two sources of truth: `dig @ns1` (the
 authority) against `dig @resolver` (the cache). If
-they disagree, one of them is stale — check the serial
+they disagree, one of them is stale, check the serial
 on both servers (`dig @ns1 corp.lab SOA` vs `dig @ns2
 corp.lab SOA`) and the TTL on the cached answer. A
 wrong answer with a long TTL is the hardest DNS fault
@@ -64,8 +64,8 @@ flushing the cache.
 ## The site loads by IP but not by name
 
 That is DNS by elimination: the web server is fine.
-Work the layers from the bottom — `ns1`, `ns2`,
-resolver, client — with `diagnose.sh`.
+Work the layers from the bottom (`ns1`, `ns2`,
+resolver, client) with `diagnose.sh`.
 
 ## The site loads by neither IP nor name
 
@@ -78,7 +78,7 @@ DNS is not the problem. Check the web container:
 `named` is not running, or the controls key does not
 match. `docker compose restart ns1`, wait a few
 seconds, retry. If it still fails, the config has a
-syntax error — `docker compose logs ns1` names it.
+syntax error, `docker compose logs ns1` names it.
 
 ## `nsupdate` says "update failed: REFUSED"
 

@@ -1,7 +1,7 @@
 # Roadmap
 
 Where It's Always DNS goes next. Nothing here is promised
-— these are the directions the series could grow in, in
+these are the directions the series could grow in, in
 rough order of usefulness.
 
 ## Next
@@ -12,7 +12,7 @@ rough order of usefulness.
   "DNS is down" and how to tell the difference.
 - **DoT / DoH lab.** Encrypt the path between the client
   and the resolver with DNS-over-TLS, then watch the
-  queries disappear from a packet capture — and learn
+  queries disappear from a packet capture, and learn
   what still leaks (SNI, IP addresses, timing).
 - **More public records.** Add DKIM/DMARC/SPF records to
   `example.lab` and validate them with real checkers, so
@@ -23,7 +23,7 @@ rough order of usefulness.
 
 - **Secondary failure modes.** What happens when the
   primary is down for longer than the zone's expiry
-  timer — the secondary stops answering, by design.
+  timer, the secondary stops answering, by design.
   A lab on SOA timers (`refresh`, `retry`, `expire`)
   with the clock fast-forwarded.
 - **Split-brain troubleshooting.** The Lab 05 views

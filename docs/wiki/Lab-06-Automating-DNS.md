@@ -1,4 +1,4 @@
-# Lab 06 — Automating DNS
+# Lab 06: Automating DNS
 
 Stop editing zone files by hand: generate them from a
 YAML source of truth, validate them before they ship,
@@ -18,14 +18,14 @@ docker compose exec ns1 named-checkzone lab.example /tmp/lab.example.db
 ```
 
 `named-checkzone` is the gate. A zone file that fails
-it never reaches a name server — the error is caught
+it never reaches a name server; the error is caught
 on your laptop instead of in production at 2 a.m.
 
 ## Dynamic updates
 
 Some records change too often for the edit-generate-
 reload cycle. `dyn.corp.lab` accepts updates from the
-lab network (lab-only — real deployments gate this
+lab network (lab-only, real deployments gate this
 behind a TSIG key):
 
 ```bash
@@ -50,7 +50,7 @@ docker compose exec -T client bash /tools/dns-health-check.sh
 It asks the resolver for the names that must always
 resolve, and fails loudly on the first one that does
 not. Schedule it with cron (every fifteen minutes) and
-it catches drift — Lab 02's stale record — whether or
+it catches drift (Lab 02's stale record) whether or
 not anyone is watching. Prove it catches a real fault:
 point `www.corp.lab` at the dead `.99` address, restart
 the resolver to flush its cache, and watch the check

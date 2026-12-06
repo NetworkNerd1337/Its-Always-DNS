@@ -3,7 +3,7 @@
 These pages live in the repository under `docs/wiki/`
 and are published to the GitHub wiki automatically on
 every push to `main` by `.github/workflows/wiki.yml`.
-The wiki is a mirror — never edit pages in the wiki
+The wiki is a mirror, never edit pages in the wiki
 editor, because the next push overwrites them.
 
 ## To change a page

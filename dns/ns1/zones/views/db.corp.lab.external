@@ -2,7 +2,7 @@ $TTL 300
 $ORIGIN corp.lab.
 ; corp.lab as the OUTSIDE world sees it.
 ; 203.0.113.0/24 is TEST-NET-3, reserved for
-; documentation — these are stand-in "public" addresses,
+; documentation, these are stand-in "public" addresses,
 ; not real servers. The internal-only names are simply
 ; absent here: from outside, intranet.corp.lab does not
 ; exist at all.

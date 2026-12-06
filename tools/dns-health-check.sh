@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# dns-health-check.sh — prove the lab DNS is healthy.
+# dns-health-check.sh, prove the lab DNS is healthy.
 #
 # Usage: bash tools/dns-health-check.sh [resolver]
 #
@@ -9,7 +9,7 @@
 # the capstone's verify.sh asks the same questions.
 #
 # Run it on the host (dig must be installed and able to
-# reach the lab network — Linux), or inside the client
+# reach the lab network, Linux), or inside the client
 # container (any host OS):
 #   docker compose exec -T client bash /tools/dns-health-check.sh
 # The /tools mount in docker-compose.yml makes the script
@@ -38,7 +38,7 @@ check intranet.corp.lab 172.30.0.80
 check ns1.corp.lab 172.30.0.10
 check ns2.corp.lab 172.30.0.11
 
-# A name that must NOT resolve — if it does, something
+# A name that must NOT resolve, if it does, something
 # is answering for zones it does not own.
 if dig +short @"$RESOLVER" nosuchname.corp.lab A 2>/dev/null | grep -q .; then
     echo "FAIL nosuchname.corp.lab resolved (expected NXDOMAIN)"

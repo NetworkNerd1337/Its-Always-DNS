@@ -1,7 +1,7 @@
-# Lab 02 — Records & Zones
+# Lab 02: Records & Zones
 
 Write a zone file by hand, load it into `ns1`, and
-prove every record resolves — then break it with one
+prove every record resolves; then break it with one
 typo and find the mistake in the log.
 
 ## The record types
@@ -35,7 +35,7 @@ docker compose exec client dig @ns1 corp.lab MX +short
 docker compose exec client dig @ns1 -x 172.30.0.80 +short
 ```
 
-A CNAME answer has two lines — the alias, then the
+A CNAME answer has two lines; the alias, then the
 address it points at. Also find the stale record:
 `old-www.corp.lab` answers `172.30.0.200`, and nothing
 answers there. DNS serves stale records happily,
@@ -45,7 +45,7 @@ forever, until a human notices.
 
 Copy the starter into the zones directory, fill in the
 blanks, add the zone block to `dns/ns1/named.conf`,
-and reload — no restart needed:
+and reload, no restart needed:
 
 ```bash
 cp labs/02-records-and-zones/starter.db.practice.lab dns/ns1/zones/db.practice.lab
@@ -55,15 +55,15 @@ docker compose exec client dig @ns1 www.practice.lab +short
 
 Then break it: remove the trailing dot from your
 CNAME and watch `blog` point at
-`www.practice.lab.practice.lab.` — DNS did exactly
+`www.practice.lab.practice.lab.`, DNS did exactly
 what you wrote. Fix it, bump the serial with
 `tools/bump-serial.py`, reload. Then delete a line
 from the SOA and reload: `rndc` reports an error and
 the old zone keeps serving. Read the error in
-`docker compose logs ns1` — that log line is the first
+`docker compose logs ns1`, that log line is the first
 thing to read in any "DNS just broke" incident.
 
 Full lab, with every step and the troubleshooting list:
 [lab README](../../labs/02-records-and-zones).
 
-Next: [Lab 03 — Caching & TTL](Lab-03-Caching-and-TTL)
+Next: [Lab 03: Caching & TTL](Lab-03-Caching-and-TTL)

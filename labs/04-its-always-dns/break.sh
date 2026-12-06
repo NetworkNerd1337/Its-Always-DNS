@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# break.sh — break the lab in one specific way, for practice.
+# break.sh, break the lab in one specific way, for practice.
 #
 # Usage: bash labs/04-its-always-dns/break.sh <scenario>
 # Run from the repo root. Scenarios:

@@ -1,11 +1,11 @@
-# Lab 05 — Split Horizon
+# Lab 05: Split Horizon
 
 ## Objective
 
 Serve different answers to different networks from the
 same name server, using BIND views. You will see the
 inside of the company get the real internal addresses
-while the outside world gets the public ones — and
+while the outside world gets the public ones, and
 watch an internal-only name simply not exist from
 outside. Then you will see the classic failure: the
 wrong view served to the wrong network.
@@ -25,11 +25,11 @@ Inside the company, `www.corp.lab` is the internal
 server at `172.30.0.80`. From the internet, the same
 name is the public server at `203.0.113.80`. And
 `intranet.corp.lab` exists inside and does not exist at
-all outside — there is no public address for it, by
+all outside, there is no public address for it, by
 design.
 
 BIND does this with **views**: each view is a whole
-configuration — its own zones, its own answers — and
+configuration (its own zones, its own answers) and
 `named` picks the first view whose `match-clients`
 matches the address the query came from. Views are
 matched in order, so the internal view must come first:
@@ -41,8 +41,8 @@ The views configuration is already written, at
 `dns/ns1/views/named.conf.views`. Read it before you
 load it:
 
-- The `internal` view matches `172.30.0.0/24` — the
-  lab network — plus localhost.
+- The `internal` view matches `172.30.0.0/24`, the
+  lab network, plus localhost.
 - The `external` view matches `any`.
 - Each view has its own `corp.lab` and `example.lab`
   zone files, under `dns/ns1/zones/views/`.
@@ -53,7 +53,7 @@ load it:
   `bind` user, and without it the container starts and
   dies within seconds. If you ever write a `named.conf`
   from scratch, the `options` block comes first.
-- The external zone files use `203.0.113.0/24` —
+- The external zone files use `203.0.113.0/24`,
   TEST-NET-3, an address range reserved for
   documentation. Those are stand-in "public" addresses,
   not real servers.
@@ -68,7 +68,7 @@ bash labs/05-split-horizon/switch-to-views.sh
 ```
 
 Now ask the same question from inside and from outside.
-Inside — the client container, on the lab network:
+Inside, the client container, on the lab network:
 
 ```bash
 docker compose exec client dig @172.30.0.10 www.corp.lab +short
@@ -77,7 +77,7 @@ docker compose exec client dig @172.30.0.10 intranet.corp.lab +short
 
 Expected: `172.30.0.80` for both.
 
-Outside — the `client-outside` container, on the
+Outside, the `client-outside` container, on the
 `outside` network, asking `ns1` on its outside address:
 
 ```bash
@@ -87,7 +87,7 @@ docker compose exec client-outside dig @172.31.0.10 intranet.corp.lab
 
 Expected: `www.corp.lab` answers `203.0.113.80`, and
 `intranet.corp.lab` answers NXDOMAIN. Same server,
-same zone name, different answers — because the query
+same zone name, different answers, because the query
 came from a different network.
 
 Check the public zone too:
@@ -113,7 +113,7 @@ Expected: `172.30.0.80` for both. This is the whole
 point of the design: the company's own resolver gets
 internal answers, because it asks from inside. If the
 resolver sat outside the company network, it would get
-the external view — and every internal name would stop
+the external view, and every internal name would stop
 resolving for everyone. When an internal name "stops
 working for the whole office at once", check where the
 resolver sits before you check the zone.
@@ -123,7 +123,7 @@ resolver sits before you check the zone.
 The classic split-horizon failure is an ordering
 mistake: the view that matches everyone comes first,
 so nobody ever reaches the view behind it. Simulate it
-by editing the views config — move the `external` view
+by editing the views config, move the `external` view
 above the `internal` view:
 
 ```bash
@@ -145,7 +145,7 @@ docker compose exec client dig @172.30.0.10 intranet.corp.lab
 ```
 
 `intranet.corp.lab` now answers NXDOMAIN even from
-inside — the external view matched first, and the
+inside, the external view matched first, and the
 internal view is unreachable. Every internal name is
 "down" at once, the zone files are fine, and `named`
 is running happily. The only evidence is the order of
@@ -182,7 +182,7 @@ Expected: `172.30.0.80`.
 - [ ] The resolver answers internal addresses for both
       names.
 - [ ] With the views swapped, `intranet.corp.lab`
-      answers NXDOMAIN from inside — and you can say
+      answers NXDOMAIN from inside, and you can say
       why.
 - [ ] `switch-back.sh` restores the plain config and
       `www.corp.lab` answers `172.30.0.80` again.
@@ -192,7 +192,7 @@ Expected: `172.30.0.80`.
 - **`switch-to-views.sh` fails with "no backup":**
   it keeps the plain config at
   `dns/ns1/named.conf.plain`. If that file is missing,
-  someone deleted it — restore the plain config from
+  someone deleted it, restore the plain config from
   git (`git checkout -- dns/ns1/named.conf`) and retry.
 - **`named-checkconf` fails after switching:** the
   views file has a syntax error, or a zone file path is
@@ -201,7 +201,7 @@ Expected: `172.30.0.80`.
 - **The ns1 container exits right after switching:**
   it starts, then stops within seconds, and every
   `docker compose exec` says the service "is not
-  running". That means named itself died on startup —
+  running". That means named itself died on startup,
   the usual cause is a `named.conf` with no `options`
   block, so named has no writable working directory
   for its DNSSEC files. `docker compose logs ns1`
@@ -211,14 +211,14 @@ Expected: `172.30.0.80`.
 - **The outside client gets the INTERNAL answer:** the
   query went to the wrong address. The outside client
   must ask `@172.31.0.10` (ns1's outside address), not
-  `@172.30.0.10` — the lab-network address always
+  `@172.30.0.10`, the lab-network address always
   matches the internal view.
 - **The resolver still answers external addresses
   after switching back:** the resolver cached the
   external answers. Restart it
   (`docker compose restart resolver`) to flush the
-  cache — that is Lab 03, again.
+  cache, that is Lab 03, again.
 
 ## Next
 
-[Lab 06 — Automating DNS](../06-automating-dns)
+[Lab 06: Automating DNS](../06-automating-dns)

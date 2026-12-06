@@ -1,4 +1,4 @@
-# Lab 04 — "It's Always DNS"
+# Lab 04: "It's Always DNS"
 
 Learn to answer "is it DNS?" with evidence, not a
 guess: diagnose by layer, and learn the four answers
@@ -22,18 +22,18 @@ neither, DNS is not the problem at all.
 
 ## The four answers
 
-- **NXDOMAIN** — "this name does not exist." The
+- **NXDOMAIN**: "this name does not exist." The
   server is up, the zone loaded, the name is not in
   it. Check your spelling first.
-- **SERVFAIL** — "I tried, and something is wrong on
+- **SERVFAIL**: "I tried, and something is wrong on
   my side." A CNAME loop makes the server chase its
   own tail until it gives up. The server or its data
-  is broken — not the name.
-- **Timeout** — silence. The server is down, the path
+  is broken, not the name.
+- **Timeout**: silence. The server is down, the path
   is broken, or a firewall is dropping packets.
   SERVFAIL is an answer from a live server; timeout is
   no answer at all.
-- **Wrong answer** — the most dangerous one. Nothing
+- **Wrong answer**: the most dangerous one. Nothing
   errors, nothing times out, the answer is simply
   wrong. Catch it only by comparing two sources of
   truth: the authoritative server against the resolver.
@@ -51,18 +51,18 @@ bash labs/04-its-always-dns/fix.sh
 One scenario at a time: break it, run `diagnose.sh`,
 read which layer fails, fix it. The dead-resolver
 scenario is the most common "DNS is down" report in
-real life — the client is asking the wrong address
+real life, the client is asking the wrong address
 while every server stays healthy.
 
 ## UDP vs TCP
 
 DNS usually travels over UDP. If normal queries time
 out but `dig +tcp` works, you are looking at a UDP
-block — check the firewall before the zone. If `dig`
+block, check the firewall before the zone. If `dig`
 works for small names and fails for names with many
 records, suspect TCP 53: large answers retry over TCP.
 
 Full lab, with every step and the troubleshooting list:
 [lab README](../../labs/04-its-always-dns).
 
-Next: [Lab 05 — Split Horizon](Lab-05-Split-Horizon)
+Next: [Lab 05: Split Horizon](Lab-05-Split-Horizon)

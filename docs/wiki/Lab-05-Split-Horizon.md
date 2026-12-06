@@ -1,4 +1,4 @@
-# Lab 05 — Split Horizon
+# Lab 05: Split Horizon
 
 Serve different answers to different networks from the
 same name server, using BIND views.
@@ -16,7 +16,7 @@ BIND does this with **views**: each view is a whole
 configuration, and `named` picks the first view whose
 `match-clients` matches the address the query came
 from. Views are matched in order, so the internal view
-must come first — `match-clients { any; }` matches
+must come first, `match-clients { any; }` matches
 everyone.
 
 ## Switch ns1 to views
@@ -31,12 +31,12 @@ docker compose exec client-outside dig @172.31.0.10 intranet.corp.lab
 
 Inside: `172.30.0.80` for both. Outside:
 `203.0.113.80` for `www`, and NXDOMAIN for `intranet`.
-Same server, same zone name, different answers —
+Same server, same zone name, different answers,
 because the query came from a different network.
 
 The lab resolver lives on the lab network, so it gets
 the internal view. If the resolver sat outside, every
-internal name would stop resolving for everyone — when
+internal name would stop resolving for everyone; when
 an internal name "stops working for the whole office
 at once", check where the resolver sits before you
 check the zone.
@@ -44,7 +44,7 @@ check the zone.
 ## Break it: the backwards view
 
 Move the `external` view above the `internal` view
-and every internal name goes dark at once — the zone
+and every internal name goes dark at once; the zone
 files are fine, `named` is running happily, and the
 only evidence is the order of two blocks in a config
 file. Restore with `switch-to-views.sh` after putting
@@ -57,4 +57,4 @@ bash labs/05-split-horizon/switch-back.sh
 Full lab, with every step and the troubleshooting list:
 [lab README](../../labs/05-split-horizon).
 
-Next: [Lab 06 — Automating DNS](Lab-06-Automating-DNS)
+Next: [Lab 06: Automating DNS](Lab-06-Automating-DNS)

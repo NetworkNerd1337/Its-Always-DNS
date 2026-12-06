@@ -1,10 +1,10 @@
-# Lab 04 — "It's Always DNS"
+# Lab 04: "It's Always DNS"
 
 ## Objective
 
 Learn to answer "is it DNS?" with evidence, not a
-guess. You will diagnose by layer — containers, name
-server, secondary, resolver, client, web server — and
+guess. You will diagnose by layer (containers, name
+server, secondary, resolver, client, web server) and
 learn the four answers DNS gives you (NXDOMAIN,
 SERVFAIL, timeout, wrong answer), what each one means,
 and which layer to blame for each.
@@ -12,7 +12,7 @@ and which layer to blame for each.
 ## Prerequisites
 
 - Lab 00 done: the stack is up.
-- Labs 01–03 done: you can read a `dig` answer, you
+- Labs 01 to 03 done: you can read a `dig` answer, you
   know what a TTL does, and you have edited a zone.
 
 ## Steps
@@ -43,14 +43,14 @@ OK   internet: example.com resolves (advisory only)
 ALL LAYERS OK
 ```
 
-(The SOA serial in your output will differ — it goes
+(The SOA serial in your output will differ; it goes
 up every time a zone is edited. What matters is that
 `ns1` and `ns2` agree.)
 
 The order is the method. If `ns1` does not answer,
 nothing above it can work, and blaming the resolver
 wastes an hour. If the web server answers by IP but
-not by name, the problem is DNS by elimination — the
+not by name, the problem is DNS by elimination; the
 app is fine. If it answers by neither, DNS is not the
 problem at all, and no amount of staring at zone files
 will fix the web server.
@@ -63,7 +63,7 @@ healthy looks like. Then break things.
 DNS has four ways to say no, and they mean four
 different things. Produce each one:
 
-**NXDOMAIN — "this name does not exist."**
+**NXDOMAIN: "this name does not exist."**
 
 ```bash
 docker compose exec client dig @ns1 nosuchname.corp.lab
@@ -71,12 +71,12 @@ docker compose exec client dig @ns1 nosuchname.corp.lab
 
 Status `NXDOMAIN`. The server is up, the zone loaded,
 and the name is simply not in it. Check your spelling
-before anything else — and remember Lab 03, that a
+before anything else, and remember Lab 03, that a
 negative answer is cached for the SOA minimum (60
 seconds here), so a name you *just* created can still
 answer NXDOMAIN from the resolver.
 
-**SERVFAIL — "I tried, and something is wrong on my side."**
+**SERVFAIL: "I tried, and something is wrong on my side."**
 
 ```bash
 bash labs/04-its-always-dns/break.sh cname-loop
@@ -86,7 +86,7 @@ docker compose exec client dig @ns1 loop1.example.lab
 Status `SERVFAIL`. A CNAME loop (`loop1` points at
 `loop2`, `loop2` points at `loop1`) makes the server
 chase its own tail until it gives up. SERVFAIL means
-the server is broken or its data is broken — not that
+the server is broken or its data is broken; not that
 the name is missing. Fix it:
 
 ```bash
@@ -94,7 +94,7 @@ bash labs/04-its-always-dns/fix.sh
 bash labs/04-its-always-dns/diagnose.sh | tail -2
 ```
 
-**Timeout — "nobody answered at all."**
+**Timeout: "nobody answered at all."**
 
 ```bash
 bash labs/04-its-always-dns/break.sh ns1-down
@@ -104,7 +104,7 @@ docker compose exec client dig @ns1 www.corp.lab
 `dig` waits, retries, and gives up: `connection timed
 out; no servers could be reached`. A timeout means the
 server is down, the network path is broken, or a
-firewall is dropping the packets — the query never got
+firewall is dropping the packets; the query never got
 an answer of any kind. Distinguish it from SERVFAIL:
 SERVFAIL is an answer from a live server, timeout is
 silence. Fix it:
@@ -113,7 +113,7 @@ silence. Fix it:
 bash labs/04-its-always-dns/fix.sh
 ```
 
-**Wrong answer — the most dangerous one.**
+**Wrong answer: the most dangerous one.**
 
 ```bash
 bash labs/04-its-always-dns/break.sh stale-cache
@@ -122,7 +122,7 @@ docker compose exec client dig @resolver www.example.lab +short
 ```
 
 `@ns1` says `172.30.0.80` (right). `@resolver` says
-`172.30.0.99` (wrong — a stale cached answer from
+`172.30.0.99` (wrong, a stale cached answer from
 before the zone was fixed). Nothing errors. Nothing
 times out. The answer is simply wrong, and every tool
 that trusts it goes to the wrong server. The only way
@@ -139,7 +139,7 @@ bash labs/04-its-always-dns/fix.sh
 
 The client's `resolv.conf` is one line pointing at the
 lab resolver. Point it at a dead address and watch the
-whole client go blind — while every server stays
+whole client go blind, while every server stays
 healthy:
 
 ```bash
@@ -147,7 +147,7 @@ bash labs/04-its-always-dns/break.sh dead-resolver
 bash labs/04-its-always-dns/diagnose.sh
 ```
 
-Layers 1–4 pass; layer 5 fails. The servers are fine.
+Layers 1 to 4 pass; layer 5 fails. The servers are fine.
 The client is asking the wrong address. This is the
 most common "DNS is down" report in real life, and it
 is never the DNS server's fault:
@@ -178,7 +178,7 @@ docker compose exec client dig @ns1 www.corp.lab +tcp +short
 ```
 
 Both should answer `172.30.0.80`. If one day only the
-second one works, you are looking at a UDP block —
+second one works, you are looking at a UDP block,
 check the firewall before you check the zone. The
 reverse (TCP blocked, UDP fine) breaks large answers
 first: a query whose answer does not fit in a UDP
@@ -203,7 +203,7 @@ docker compose exec client cat /etc/resolv.conf
 `www` resolved to `172.30.0.80` because the search list
 appended `corp.lab`. Now the same bare name on a laptop
 with `search example.com` resolves somewhere else
-entirely — and two people typing the same short name
+entirely, and two people typing the same short name
 get different servers. That is why runbooks say to use
 fully qualified names, and why a bare name in a ticket
 is not enough to reproduce a problem. Restore the
@@ -223,7 +223,7 @@ bash labs/04-its-always-dns/fix.sh
 - [ ] After `break.sh ns1-down`, `diagnose.sh` fails
       at layer 2 and `fix.sh` restores it.
 - [ ] After `break.sh dead-resolver`, `diagnose.sh`
-      fails at layer 5 while layers 1–4 pass.
+      fails at layer 5 while layers 1 to 4 pass.
 - [ ] After `break.sh stale-cache`, `@ns1` and
       `@resolver` disagree about `www.example.lab`,
       and you can say which one is telling the truth.
@@ -236,13 +236,13 @@ bash labs/04-its-always-dns/fix.sh
   up. `docker compose up -d`, wait a few seconds, retry.
 - **`diagnose.sh` fails at layer 8 only:** the laptop
   has no internet, or the client's DNS path to the
-  internet is broken. Layer 8 is advisory — the lab
+  internet is broken. Layer 8 is advisory; the lab
   does not need the internet.
 - **`fix.sh` did not fix it:** `fix.sh` restarts the
   containers and restores the zone files, but it cannot
   undo a hand edit you made outside `break.sh`. Check
-  `git status` in the repo — any modified file under
-  `dns/` is a suspect — and restore it with
+  `git status` in the repo (any modified file under
+  `dns/` is a suspect) and restore it with
   `git checkout -- <file>`.
 - **You broke something and cannot remember what:**
   `bash tools/reset-lab.sh` throws the whole stack away
@@ -252,4 +252,4 @@ bash labs/04-its-always-dns/fix.sh
 
 ## Next
 
-[Lab 05 — Split Horizon](../05-split-horizon)
+[Lab 05: Split Horizon](../05-split-horizon)

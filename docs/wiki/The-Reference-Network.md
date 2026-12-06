@@ -16,22 +16,22 @@ with one command.
 | Container | Image | Address | Job |
 | --- | --- | --- | --- |
 | `dnslab-ns1` | `internetsystemsconsortium/bind9:9.20` | 172.30.0.10 (and 172.31.0.10) | Primary authoritative server for `corp.lab`, `example.lab`, reverse DNS, `dyn.corp.lab` |
-| `dnslab-ns2` | `internetsystemsconsortium/bind9:9.20` | 172.30.0.11 | Secondary — transfers zones from `ns1` |
+| `dnslab-ns2` | `internetsystemsconsortium/bind9:9.20` | 172.30.0.11 | Secondary, transfers zones from `ns1` |
 | `dnslab-resolver` | `mvance/unbound:1.22.0` | 172.30.0.53 | Recursive resolver; forwards `.lab` to `ns1`/`ns2`, everything else to the internet |
 | `dnslab-client` | built from `docker/client` (Alpine 3.24) | dynamic | The "company laptop": `dig`, `host`, `nslookup`, `curl`. Its resolver is the lab resolver |
-| `dnslab-client-outside` | built from `docker/client` (Alpine 3.24) | dynamic (172.31.0.0/24) | Pretends to be the internet — Lab 05 asks `ns1` from here |
+| `dnslab-client-outside` | built from `docker/client` (Alpine 3.24) | dynamic (172.31.0.0/24) | Pretends to be the internet. Lab 05 asks `ns1` from here |
 | `dnslab-web` | `nginx:1.31.2-alpine` | 172.30.0.80 | The site the lab names point at; published on `127.0.0.1:8080` |
 
 ## The networks
 
-- **`dnslab` — 172.30.0.0/24.** The company network.
+- **`dnslab`: 172.30.0.0/24.** The company network.
   Everything except `client-outside` lives here.
-- **`outside` — 172.31.0.0/24.** The rest of the world.
+- **`outside`: 172.31.0.0/24.** The rest of the world.
   Only `ns1` and `client-outside` are attached, so Lab
   05 can ask `ns1` as a stranger.
 
 DNS port 53 is deliberately **not** published to the
-host — most laptops already run a resolver there
+host, most laptops already run a resolver there
 (`systemd-resolved`, macOS), and the fight is not worth
 it. Two ports are published: the web server on
 `127.0.0.1:8080`, and `ns1` on `127.0.0.1:8053` so the
@@ -78,4 +78,4 @@ docker compose logs ns1 --tail 20             # what did named just complain abo
 bash tools/reset-lab.sh                       # throw the stack away and start clean
 ```
 
-Next: [Lab 00 — Setup](Lab-00-Setup)
+Next: [Lab 00: Setup](Lab-00-Setup)

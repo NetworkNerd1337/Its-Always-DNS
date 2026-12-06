@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# verify.sh — prove the lab DNS is fully healthy.
+# verify.sh, prove the lab DNS is fully healthy.
 #
 # Usage: bash labs/capstone/verify.sh
 # Run from the repo root. Asks the same questions the
@@ -73,5 +73,5 @@ if [ "$FAIL" -eq 0 ]; then
     echo "ALL CHECKS PASSED"
     exit 0
 fi
-echo "CHECKS FAILED — diagnose by layer (Lab 04), fix, and re-run."
+echo "CHECKS FAILED, diagnose by layer (Lab 04), fix, and re-run."
 exit 1

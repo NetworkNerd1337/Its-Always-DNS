@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# reset-lab.sh — throw the lab stack away and start clean.
+# reset-lab.sh, throw the lab stack away and start clean.
 #
 # Usage: bash tools/reset-lab.sh
 #
@@ -7,7 +7,7 @@
 # volumes (which hold the secondary's transferred zones
 # and the dynamic zone's journal, so Lab 06 records go
 # away too), and brings it all back up. Zone files in
-# the repo are never touched — if you edited one by hand
+# the repo are never touched, if you edited one by hand
 # and want the original back, use git checkout on the
 # file instead.
 set -euo pipefail

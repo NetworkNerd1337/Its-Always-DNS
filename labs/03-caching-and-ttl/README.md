@@ -1,11 +1,11 @@
-# Lab 03 — Caching & TTL
+# Lab 03: Caching & TTL
 
 ## Objective
 
 Watch DNS caching happen in real time. You will see a
 TTL count down second by second, change a record and
 watch the old answer linger until the TTL expires, and
-learn why negative answers (NXDOMAIN) are cached too —
+learn why negative answers (NXDOMAIN) are cached too,
 and why "wait five minutes" is real advice, not a
 brush-off.
 
@@ -29,7 +29,7 @@ sleep 10
 docker compose exec client dig @resolver temp.corp.lab +noall +answer
 ```
 
-Example output — first query, then ten seconds later:
+Example output, first query, then ten seconds later:
 
 ```
 temp.corp.lab.          60      IN      A       172.30.0.80
@@ -58,7 +58,7 @@ docker compose exec client dig @resolver www.corp.lab +noall +answer
 ```
 
 The TTL falls from 300, ten seconds at a time. The
-number is the same idea at a different scale — and it
+number is the same idea at a different scale, and it
 is why a bad record with a long TTL is a much bigger
 problem than a bad record with a short one.
 
@@ -73,7 +73,7 @@ python3 tools/bump-serial.py dns/ns1/zones/db.corp.lab
 docker compose exec ns1 rndc reload
 ```
 
-Now ask the authoritative server — it has the new
+Now ask the authoritative server; it has the new
 answer immediately:
 
 ```bash
@@ -88,7 +88,7 @@ And ask the resolver:
 docker compose exec client dig @resolver temp.corp.lab +short
 ```
 
-Expected: `172.30.0.80` — the OLD answer. The zone is
+Expected: `172.30.0.80`, the OLD answer. The zone is
 fixed, the primary serves the fix, and the resolver
 still lies to you, because the TTL has not expired.
 Nothing is broken. This is caching working exactly as
@@ -131,7 +131,7 @@ Example output (trimmed):
 ;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN
 ```
 
-NXDOMAIN — the name does not exist. Now ask again and
+NXDOMAIN, the name does not exist. Now ask again and
 look at the authority section:
 
 ```bash
@@ -156,11 +156,11 @@ send
 EOF
 ```
 
-(That is Lab 06's `nsupdate` — here it is just a way to
+(That is Lab 06's `nsupdate`; here it is just a way to
 create a record quickly. The `dyn.corp.lab` zone
 accepts updates from the lab network.)
 
-Ask the authoritative server — the record is there:
+Ask the authoritative server; the record is there:
 
 ```bash
 docker compose exec client dig @ns1 testme.dyn.corp.lab +short
@@ -183,7 +183,7 @@ docker compose exec client dig @resolver ghost.dyn.corp.lab | grep status
 ```
 
 The first `grep` prints `status: NXDOMAIN`. The second
-also prints `status: NXDOMAIN` — the negative answer
+also prints `status: NXDOMAIN`, the negative answer
 was cached, and the record you just created is
 invisible to the resolver until the negative TTL
 expires. Wait 65 seconds and ask a third time:
@@ -213,12 +213,12 @@ When you change DNS, two clocks start:
 
 1. **The TTL clock.** The old answer lives in every
    cache that holds it until its TTL runs out. Lower
-   the TTL *before* a change you know is coming — a
-   migration, a failover — and the wait shrinks from
+   the TTL *before* a change you know is coming (a
+   migration, a failover) and the wait shrinks from
    hours to minutes.
 2. **The serial clock.** The secondary only picks up a
    change when the serial goes up. No bump, no transfer
-   — the secondary serves the old zone indefinitely,
+   the secondary serves the old zone indefinitely,
    no matter what the TTL says.
 
 A DNS change is not done when the zone file is edited.
@@ -230,7 +230,7 @@ matters, and the serial has gone up.
 - [ ] `watch-ttl.sh temp.corp.lab` shows the TTL
       falling from 60 to 0, then jumping back to 60.
 - [ ] After changing `temp` to `.99`, `@ns1` answers
-      `.99` while `@resolver` still answers `.80` —
+      `.99` while `@resolver` still answers `.80`,
       and you can say why.
 - [ ] After 65 seconds, `@resolver` answers `.99`.
 - [ ] A second query for a missing name comes from
@@ -243,14 +243,14 @@ matters, and the serial has gone up.
 
 - **The TTL does not count down:** you are asking
   `@ns1`, not `@resolver`. Authoritative servers always
-  report the full TTL from the zone file — only the
+  report the full TTL from the zone file, only the
   resolver's cached copy ticks down.
 - **The TTL jumps back to 60 immediately:** something
   else queried the name and refreshed the cache, or you
   waited past expiry and the resolver re-fetched. Run
   `watch-ttl.sh` and watch one continuous run.
 - **The resolver still answers `.80` after 65 seconds:**
-  the TTL on the record you changed was 300, not 60 —
+  the TTL on the record you changed was 300, not 60,
   check the zone file. The `temp` record is the only
   one with a 60-second TTL on purpose.
 - **`nsupdate` says `update failed: REFUSED`:** you
@@ -260,4 +260,4 @@ matters, and the serial has gone up.
 
 ## Next
 
-[Lab 04 — "It's Always DNS"](../04-its-always-dns)
+[Lab 04: "It's Always DNS"](../04-its-always-dns)

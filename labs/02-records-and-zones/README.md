@@ -1,11 +1,11 @@
-# Lab 02 — Records & Zones
+# Lab 02: Records & Zones
 
 ## Objective
 
 Write a zone file by hand, load it into `ns1`, and
 prove every record resolves. You will use the record
-types that make up 99% of real DNS — A, AAAA, CNAME,
-MX, TXT, NS, SOA, PTR — and you will break a zone with
+types that make up 99% of real DNS (A, AAAA, CNAME,
+MX, TXT, NS, SOA, PTR) and you will break a zone with
 one typo and find the mistake in the log, the way a
 real outage starts.
 
@@ -64,7 +64,7 @@ docker compose exec client dig @ns1 -x 172.30.0.80 +short
 
 Expected answers: `172.30.0.80`, `2001:db8::80`,
 `www.example.lab.` then `172.30.0.80` (a CNAME answer
-has two lines — the alias, then the address it points
+has two lines, the alias, then the address it points
 at), `10 mail.corp.lab.`, `"v=spf1 mx -all"`,
 `web.corp.lab.`.
 
@@ -77,7 +77,7 @@ no longer exists. Find it:
 docker compose exec client dig @ns1 old-www.corp.lab +short
 ```
 
-It answers `172.30.0.200` — and nothing answers at
+It answers `172.30.0.200`, and nothing answers at
 that address:
 
 ```bash
@@ -93,7 +93,7 @@ to catch.
 
 You are going to add a zone of your own:
 `practice.lab`. A starter file is in this lab's
-directory — copy it into the zones directory, fill in
+directory, copy it into the zones directory, fill in
 the blanks, and load it.
 
 ```bash
@@ -104,7 +104,7 @@ Open `dns/ns1/zones/db.practice.lab` and fill in:
 
 - Your name as the admin contact (`admin` → your name,
   with dots instead of `@`: `ryan.example.` means
-  `ryan@example.` — the `@` in an SOA is written as a
+  `ryan@example.`, the `@` in an SOA is written as a
   dot, which confuses everyone exactly once).
 - An `A` record for `www` pointing at the web server
   (`172.30.0.80`).
@@ -124,7 +124,7 @@ zone "practice.lab" {
 };
 ```
 
-Reload the config (no restart needed — this is what
+Reload the config (no restart needed; this is what
 `rndc` is for):
 
 ```bash
@@ -151,7 +151,7 @@ docker compose exec ns1 rndc reload
 docker compose exec client dig @ns1 blog.practice.lab +short
 ```
 
-`blog` now answers with an address — but for the wrong
+`blog` now answers with an address, but for the wrong
 name. Ask for the full answer and read it:
 
 ```bash
@@ -159,7 +159,7 @@ docker compose exec client dig @ns1 blog.practice.lab
 ```
 
 The CNAME now points at
-`www.practice.lab.practice.lab.` — the origin got
+`www.practice.lab.practice.lab.`, the origin got
 appended, because the name did not end in a dot. DNS
 did exactly what you wrote. It always does.
 
@@ -175,7 +175,7 @@ docker compose exec client dig @ns1 blog.practice.lab +short
 
 Expected: `www.practice.lab.` then `172.30.0.80`.
 
-Now break the zone file itself — delete a closing
+Now break the zone file itself, delete a closing
 parenthesis from the SOA and reload:
 
 ```bash
@@ -185,7 +185,7 @@ docker compose exec ns1 rndc reload
 ```
 
 `rndc reload` will report an error, and the old zone
-keeps serving — BIND refuses to load a broken zone
+keeps serving. BIND refuses to load a broken zone
 rather than serve half of one. Read the error in the
 log:
 
@@ -212,7 +212,7 @@ Your `practice.lab` zone is yours. If you keep it, add
 it to the resolver's forwarding in
 `dns/resolver/unbound.conf` (a `forward-zone` for
 `practice.lab`, like the ones for `corp.lab`) and
-restart the resolver — otherwise only `@ns1` queries
+restart the resolver, otherwise only `@ns1` queries
 can see it, because the resolver does not know where
 `practice.lab` lives. If you do not want it, remove the
 zone block from `named.conf`, delete the zone file, and
@@ -245,15 +245,15 @@ zone block from `named.conf`, delete the zone file, and
 - **`dig` answers with the OLD record after your edit:**
   you edited the file but did not `rndc reload`, or
   you are asking the resolver, which cached the old
-  answer — ask `@ns1` directly to see the authoritative
+  answer, ask `@ns1` directly to see the authoritative
   truth, and remember Lab 03.
 - **Serial confusion:** `dig @ns1 corp.lab SOA` and
   `dig @ns2 corp.lab SOA` print the serials. After a
   reload with a bumped serial, `ns2` should match `ns1`
   within seconds (NOTIFY + transfer). If they differ
-  and you did NOT bump the serial, that is the bug —
+  and you did NOT bump the serial, that is the bug,
   see the capstone.
 
 ## Next
 
-[Lab 03 — Caching & TTL](../03-caching-and-ttl)
+[Lab 03: Caching & TTL](../03-caching-and-ttl)

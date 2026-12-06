@@ -2,12 +2,12 @@
 #
 # Humans edit this file. tools/generate-zone.py turns
 # it into a zone file. Never hand-edit the generated
-# zone file — edit this YAML and regenerate it.
+# zone file, edit this YAML and regenerate it.
 zone: lab.example
 ttl: 300
 nameserver: ns1.lab.example.
 # Glue: the nameserver lives inside its own zone, so
-# the zone must carry an address record for it — a zone
+# the zone must carry an address record for it, a zone
 # whose NS has no A record will not load.
 nameserver_ip: 172.30.0.10
 admin: admin.lab.example.

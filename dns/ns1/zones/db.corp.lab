@@ -1,6 +1,6 @@
 $TTL 300
 $ORIGIN corp.lab.
-; corp.lab — the company's internal zone.
+; corp.lab, the company's internal zone.
 ; Serial is date-based: YYYYMMDDNN. Bump it on EVERY
 ; edit, or the secondary never picks the change up.
 @       IN      SOA     ns1.corp.lab. admin.corp.lab. (
@@ -31,11 +31,11 @@ vpn     IN      A       172.30.0.80
 printer IN      A       172.30.0.80
 
 ; A stale record, left over from a decommissioned server.
-; Nothing answers at 172.30.0.200 any more — the record
+; Nothing answers at 172.30.0.200 any more, the record
 ; is still here because nobody cleaned it up. Lab 02
 ; finds it; Lab 04 proves it is dead.
 old-www IN      A       172.30.0.200
 
-; Short TTL on purpose — Lab 03 watches this record
+; Short TTL on purpose, Lab 03 watches this record
 ; change and counts the seconds until the cache lets go.
 temp    60      IN      A       172.30.0.80
