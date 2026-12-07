@@ -1,7 +1,7 @@
 # Reading Order
 
 The labs build on each other. Go in order the first time
-through, each lab assumes the stack is in the state the
+through. Each lab assumes the stack is in the state the
 previous lab left it in.
 
 1. [The Reference Network](The-Reference-Network): the

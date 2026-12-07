@@ -3,7 +3,7 @@
 #
 # Usage: bash labs/03-caching-and-ttl/watch-ttl.sh <name>
 # Run from the repo root. The queries run inside the
-# client container, so this works on any host OS, the
+# client container, so this works on any host OS. The
 # container's network always reaches the resolver.
 # The name must be one the resolver has cached, query
 # it once first if the first line shows no TTL.

@@ -159,7 +159,7 @@ docker compose exec client dig @ns1 blog.practice.lab
 ```
 
 The CNAME now points at
-`www.practice.lab.practice.lab.`, the origin got
+`www.practice.lab.practice.lab.`. The origin got
 appended, because the name did not end in a dot. DNS
 did exactly what you wrote. It always does.
 

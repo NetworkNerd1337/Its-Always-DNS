@@ -89,7 +89,7 @@ different comparison:
 - **Fault 2: compare the resolver against ns1.** Ask
   `ns1` directly for a `corp.lab` name, then ask the
   resolver. When the server answers and the resolver
-  does not, the fault is in the path between them; the
+  does not, the fault is in the path between them. The
   resolver's forwarding. The fix is in
   `dns/resolver/unbound.conf`.
 - **Fault 3: read the status code.** Ask for
@@ -101,7 +101,7 @@ different comparison:
 - **Fault 4: compare the cache against the authority.**
   Ask `ns1` for `www.example.lab`, then ask the
   resolver. When the authority is right and the cache
-  is wrong, the zone is already fixed; the cache just
+  is wrong, the zone is already fixed. The cache just
   has not expired yet. The fix is to flush the cache
   (restart the resolver), not to edit the zone again.
 
@@ -125,7 +125,7 @@ bash labs/capstone/fix-it.sh
 bash labs/capstone/verify.sh
 ```
 
-Using `fix-it.sh` is not failing; it is the recovery
+Using `fix-it.sh` is not failing. It is the recovery
 procedure, and knowing it exists is part of the job.
 But try the manual fixes first: the incident report
 asks what you did, and "I ran the restore script" is a
@@ -151,7 +151,7 @@ incident.
       breaking, fails after `break-it.sh`, and passes
       again after your fixes.
 - [ ] You diagnosed all four faults from evidence,
-      `dig` output, serials, status codes; not by
+      `dig` output, serials, status codes, not by
       reading `break-it.sh`.
 - [ ] You can explain, for each fault, why the fix
       works and what would have caught it earlier.
@@ -179,5 +179,5 @@ incident.
 ## Next
 
 You are done with the labs. What comes next is in the
-[Roadmap](../../ROADMAP.md): and, more importantly, in
+[Roadmap](../../ROADMAP.md), and, more importantly, in
 whatever name server breaks next at work.

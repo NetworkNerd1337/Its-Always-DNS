@@ -7,7 +7,7 @@
 # HIGHER than the broken zones reached (a secondary
 # ignores a zone whose serial went backwards), reloads
 # ns1, and restarts the resolver to flush its cache.
-# Safe to run when nothing is broken, it just restores
+# Safe to run when nothing is broken. It just restores
 # and restarts.
 set -euo pipefail
 

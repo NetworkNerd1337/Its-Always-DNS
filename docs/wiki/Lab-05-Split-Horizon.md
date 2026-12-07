@@ -44,7 +44,7 @@ check the zone.
 ## Break it: the backwards view
 
 Move the `external` view above the `internal` view
-and every internal name goes dark at once; the zone
+and every internal name goes dark at once. The zone
 files are fine, `named` is running happily, and the
 only evidence is the order of two blocks in a config
 file. Restore with `switch-to-views.sh` after putting

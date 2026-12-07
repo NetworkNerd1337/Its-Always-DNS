@@ -39,7 +39,7 @@ different comparison:
   behind.
 - **Fault 2: compare the resolver against ns1.** When
   the server answers and the resolver does not, the
-  fault is in the path between them; the resolver's
+  fault is in the path between them, the resolver's
   forwarding.
 - **Fault 3: read the status code.** SERVFAIL means
   the server chased something it cannot resolve.

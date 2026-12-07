@@ -7,7 +7,7 @@
 # if any fail. Every later lab assumes these 10 pass.
 #
 # Note: check 5 passes if dig exists on the host OR in the
-# client container, the labs only need dig somewhere, and
+# client container. The labs only need dig somewhere, and
 # the container always has it.
 
 set -u

@@ -1,7 +1,7 @@
 # Lab 02: Records & Zones
 
 Write a zone file by hand, load it into `ns1`, and
-prove every record resolves; then break it with one
+prove every record resolves, then break it with one
 typo and find the mistake in the log.
 
 ## The record types
@@ -35,7 +35,7 @@ docker compose exec client dig @ns1 corp.lab MX +short
 docker compose exec client dig @ns1 -x 172.30.0.80 +short
 ```
 
-A CNAME answer has two lines; the alias, then the
+A CNAME answer has two lines. The alias, then the
 address it points at. Also find the stale record:
 `old-www.corp.lab` answers `172.30.0.200`, and nothing
 answers there. DNS serves stale records happily,

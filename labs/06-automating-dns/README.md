@@ -66,7 +66,7 @@ cat /tmp/lab.example.db
 
 The output is a complete zone file: SOA with today's
 date as the serial, NS, and one line per record from
-the YAML. Read it once, end to end; the generator is
+the YAML. Read it once, end to end. The generator is
 only as good as its input, and the input is yours.
 
 Now validate it the way a pipeline would, inside
@@ -144,7 +144,7 @@ docker compose exec client dig @ns1 laptop.dyn.corp.lab +short
 ```
 
 Expected: `172.30.0.99`. The record exists, and no
-zone file on disk contains it; it lives in `ns1`'s
+zone file on disk contains it. It lives in `ns1`'s
 journal, inside the container at
 `/var/lib/bind/db.dyn.corp.lab.jnl`, until the zone is
 dumped. The journal lives in a Docker volume, not in

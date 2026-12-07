@@ -50,7 +50,7 @@ up every time a zone is edited. What matters is that
 The order is the method. If `ns1` does not answer,
 nothing above it can work, and blaming the resolver
 wastes an hour. If the web server answers by IP but
-not by name, the problem is DNS by elimination; the
+not by name, the problem is DNS by elimination. The
 app is fine. If it answers by neither, DNS is not the
 problem at all, and no amount of staring at zone files
 will fix the web server.
@@ -86,7 +86,7 @@ docker compose exec client dig @ns1 loop1.example.lab
 Status `SERVFAIL`. A CNAME loop (`loop1` points at
 `loop2`, `loop2` points at `loop1`) makes the server
 chase its own tail until it gives up. SERVFAIL means
-the server is broken or its data is broken; not that
+the server is broken or its data is broken, not that
 the name is missing. Fix it:
 
 ```bash
@@ -104,7 +104,7 @@ docker compose exec client dig @ns1 www.corp.lab
 `dig` waits, retries, and gives up: `connection timed
 out; no servers could be reached`. A timeout means the
 server is down, the network path is broken, or a
-firewall is dropping the packets; the query never got
+firewall is dropping the packets. The query never got
 an answer of any kind. Distinguish it from SERVFAIL:
 SERVFAIL is an answer from a live server, timeout is
 silence. Fix it:

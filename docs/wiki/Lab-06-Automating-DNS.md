@@ -18,7 +18,7 @@ docker compose exec ns1 named-checkzone lab.example /tmp/lab.example.db
 ```
 
 `named-checkzone` is the gate. A zone file that fails
-it never reaches a name server; the error is caught
+it never reaches a name server. The error is caught
 on your laptop instead of in production at 2 a.m.
 
 ## Dynamic updates

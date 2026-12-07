@@ -81,7 +81,7 @@ servers, not read about them.
 Cost: **$0**. Everything runs on your laptop. BIND,
 Unbound, nginx and Alpine are free, and there is nothing
 to buy. The lab zones (`*.lab`) are private to your
-machine, nothing here touches real DNS.
+machine; nothing here touches real DNS.
 
 ## Quick start
 

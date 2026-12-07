@@ -9,7 +9,7 @@ per fault, plus the summary at the end.
 - **Date:**
 - **Duration (break to all checks passing):**
 - **Impact (who could not do what):**
-- **Detection (how was it noticed; a user report, or a check?):**
+- **Detection (how was it noticed: a user report, or a check?):**
 
 ## Fault 1: files.corp.lab works for some people
 

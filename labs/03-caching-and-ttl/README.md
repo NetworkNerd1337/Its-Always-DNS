@@ -73,7 +73,7 @@ python3 tools/bump-serial.py dns/ns1/zones/db.corp.lab
 docker compose exec ns1 rndc reload
 ```
 
-Now ask the authoritative server; it has the new
+Now ask the authoritative server. It has the new
 answer immediately:
 
 ```bash
@@ -160,7 +160,7 @@ EOF
 create a record quickly. The `dyn.corp.lab` zone
 accepts updates from the lab network.)
 
-Ask the authoritative server; the record is there:
+Ask the authoritative server. The record is there:
 
 ```bash
 docker compose exec client dig @ns1 testme.dyn.corp.lab +short

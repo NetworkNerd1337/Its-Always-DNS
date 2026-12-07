@@ -180,7 +180,7 @@ docker compose exec client dig @resolver www.example.lab | grep "Query time"
 docker compose exec client dig @resolver www.example.lab | grep "Query time"
 ```
 
-The first query takes a few milliseconds; the resolver
+The first query takes a few milliseconds. The resolver
 had to ask `ns1`. The second takes 0 msec: the answer
 was sitting in the resolver's cache. Caching is Lab 03.
 
@@ -240,7 +240,7 @@ server, then ask it.
 - **`dig @ns1 www.google.com` returns NOERROR with an
   empty answer instead of REFUSED:** you are running an
   older `ns1` config. `docker compose restart ns1` and
-  retry, the shipped config sets `recursion no`.
+  retry; the shipped config sets `recursion no`.
 - **Query time is 0 msec on the FIRST query:** the
   answer was already cached from an earlier lab step.
   Ask for a name you have not queried yet (for

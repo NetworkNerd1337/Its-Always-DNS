@@ -64,7 +64,7 @@ docker compose exec client dig @resolver www.example.lab | grep "Query time"
 ```
 
 The first query takes a few milliseconds (the resolver
-asked `ns1`); the second takes 0 msec; the answer was
+asked `ns1`); the second takes 0 msec. The answer was
 cached. Caching is Lab 03.
 
 Full lab, with every step and the troubleshooting list:

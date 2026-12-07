@@ -25,7 +25,7 @@ Inside the company, `www.corp.lab` is the internal
 server at `172.30.0.80`. From the internet, the same
 name is the public server at `203.0.113.80`. And
 `intranet.corp.lab` exists inside and does not exist at
-all outside, there is no public address for it, by
+all outside. There is no public address for it, by
 design.
 
 BIND does this with **views**: each view is a whole
@@ -145,7 +145,7 @@ docker compose exec client dig @172.30.0.10 intranet.corp.lab
 ```
 
 `intranet.corp.lab` now answers NXDOMAIN even from
-inside, the external view matched first, and the
+inside. The external view matched first, and the
 internal view is unreachable. Every internal name is
 "down" at once, the zone files are fine, and `named`
 is running happily. The only evidence is the order of

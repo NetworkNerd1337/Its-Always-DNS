@@ -51,7 +51,7 @@ bash labs/04-its-always-dns/fix.sh
 One scenario at a time: break it, run `diagnose.sh`,
 read which layer fails, fix it. The dead-resolver
 scenario is the most common "DNS is down" report in
-real life, the client is asking the wrong address
+real life. The client is asking the wrong address
 while every server stays healthy.
 
 ## UDP vs TCP

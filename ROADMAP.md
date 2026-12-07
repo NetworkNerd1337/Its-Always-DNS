@@ -23,7 +23,7 @@ rough order of usefulness.
 
 - **Secondary failure modes.** What happens when the
   primary is down for longer than the zone's expiry
-  timer, the secondary stops answering, by design.
+  timer. The secondary stops answering, by design.
   A lab on SOA timers (`refresh`, `retry`, `expire`)
   with the clock fast-forwarded.
 - **Split-brain troubleshooting.** The Lab 05 views

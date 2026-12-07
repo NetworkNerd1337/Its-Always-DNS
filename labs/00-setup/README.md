@@ -137,7 +137,7 @@ www.corp.lab.           300     IN      A       172.30.0.80
 
 That answer came from a name server running on your
 laptop, for a zone you own. `www.corp.lab` does not
-exist on the internet; it exists because your `ns1`
+exist on the internet. It exists because your `ns1`
 says it does.
 
 Now ask the resolver, the way a normal client would,
